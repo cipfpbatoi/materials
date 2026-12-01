@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Eventos: propagación (captura y burbujeo)</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        text-align: center;
+      }
+
+      .drop {
+        border: 2px dashed #ccc;
+        padding: 20px;
+        margin: 20px;
+      }
+
+      img {
+        width: 100px;
+        height: auto;
+        cursor: grab;
+      }
+    </style>
+  </head>
+  <body>
+    <img id="logo" src="https://portal.edu.gva.es/cipfpbatoi/wp-content/uploads/sites/916/2024/02/cropped-LOGO_BATOI_512_blanco-2.webp" alt="Logo" />
+    <div class="drop">
+      <p>Puedes soltar aquí la imagen</p>
+    </div>
+    <div class="drop">
+      <p>Y también aquí</p>
+    </div>
+
+    <script>
+      document.getElementById("logo").addEventListener("dragstart", (event) => {
+        event.dataTransfer.setData("text/plain", event.target.id); // guardamos 'logo'
+      });
+
+      document.querySelectorAll(".drop").forEach((zona) => {
+        zona.addEventListener("dragover", (event) => {
+          event.preventDefault();
+        });
+      });
+
+      document.querySelectorAll(".drop").forEach((zona) => {
+        zona.addEventListener("drop", (event) => {
+          event.preventDefault();
+          const id = event.dataTransfer.getData("text/plain"); // obtenemos 'logo'
+          const elemento = document.getElementById(id);
+          if (elemento) {
+            // puede que nos suelten otra cosa
+            event.currentTarget.append(elemento);
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

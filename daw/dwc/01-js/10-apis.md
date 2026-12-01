@@ -91,6 +91,10 @@ document.querySelectorAll('.drop').forEach((zona) => {
 })
 ```
 
+<iframe src="./demos/api-draganddrop.html" title="Drag and drop" style="width:100%; height:140px; border:1px solid #ddd; border-radius:8px;" loading="lazy"></iframe>
+
+<p><a href="/materials/daw/dwc/01-js/demos/api-draganddrop.html">Abre el ejemplo en una pestaña nueva</a>.</p>
+
 ### Cosas a tener en cuenta
 - **`event.target` no es la zona**. Es el elemento concreto que hay bajo el ratón: el `<p>` de dentro de la zona o incluso la propia imagen si ya estaba en ella. Si hiciéramos `event.target.append(...)`, la imagen acabaría dentro del `<p>`, o se produciría un error al intentar meterla dentro de sí misma. Debemos usar **`event.currentTarget`** (el elemento que tiene el escuchador) o `event.target.closest('.drop')`.
 - **Comprobad lo que os sueltan**. Se puede soltar cualquier cosa sobre un destino válido: un fichero del escritorio, un texto seleccionado en otra ventana... En esos casos `getData('text/plain')` no devuelve lo que esperamos y `getElementById` devuelve `null`.
