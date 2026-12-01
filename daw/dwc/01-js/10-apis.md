@@ -91,7 +91,7 @@ document.querySelectorAll('.drop').forEach((zona) => {
 })
 ```
 
-<iframe src="./demos/api-draganddrop.html" title="Drag and drop" style="width:100%; height:140px; border:1px solid #ddd; border-radius:8px;" loading="lazy"></iframe>
+<iframe src="./demos/api-draganddrop.html" title="Drag and drop" style="width:50%; height:400px; border:1px solid #ddd; border-radius:8px;" loading="lazy"></iframe>
 
 <p><a href="/materials/daw/dwc/01-js/demos/api-draganddrop.html">Abre el ejemplo en una pestaña nueva</a>.</p>
 
