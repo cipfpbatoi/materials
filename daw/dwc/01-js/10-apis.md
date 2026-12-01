@@ -37,6 +37,7 @@ En un arrastre hay 2 papeles:
 Para que el destino sepa qué le han soltado se usa la propiedad **`dataTransfer`** del evento. Es un "contenedor" que se llena al empezar el arrastre y se lee al soltar.
 
 ### Eventos
+
 | Se produce en... | Evento | Cuándo |
 |---|---|---|
 | origen | `dragstart` | Al empezar a arrastrar |
