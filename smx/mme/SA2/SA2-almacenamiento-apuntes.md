@@ -702,7 +702,11 @@ Al instalar Windows 11 en un disco vacío, el instalador crea:
 | **Windows (C:)** | El resto | NTFS | Sistema, programas y datos. |
 | **Recuperación** | 600 MB–1 GB | NTFS | Entorno de recuperación de Windows (WinRE). |
 
+![Particiones creadas al instalar Windows 11 en un disco vacío](img/particiones-windows.png)
+
 En Linux suele haber una partición **EFI** (que se puede compartir con Windows si tenemos los 2 sistemas instalados) y una partición **raíz** (`/`) con ext4 o Btrfs. Además es habitual que los datos de los usuarios estén en una partición separada (`/home`). También puede haber una partición **swap** (intercambio) aunque cada vez más distribuciones usan un archivo de intercambio en la partición raíz.
+
+![Particiones creadas en un disco con Linux y Windows 11](img/particiones-windows_linux.png)
 
 ### 8.6 Convertir entre MBR y GPT en Windows
 
