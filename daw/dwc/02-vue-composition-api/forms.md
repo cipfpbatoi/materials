@@ -106,12 +106,217 @@ Si queremos que sea un select múltiple sólo tenemos que ponerle el atributo _m
   
 ### Ejemplo
 
-<script async src="//jsfiddle.net/juansegura/09f59xqe/embed/"></script>
+```vue
+<script setup>
+import { ref } from 'vue'
+
+const user = ref({
+  id: 1,
+  nombre: 'Juan',
+  apellidos: 'Segura',
+  email: 'jsegura@cipfpbatoi.es',
+  sexo: 'H',
+  ciclos: ['smx', 'daw'],
+  tutor: 'daw',
+  acepto: true
+})
+
+const ciclos = [
+  { cod: 'smx', desc: 'Sistemas Microinformáticos y Redes' },
+  { cod: 'asix', desc: 'Administración de Sistemas Informáticos y Redes' },
+  { cod: 'dam', desc: 'Desarrollo de Aplicaciones Multiplataforma' },
+  { cod: 'daw', desc: 'Desarrollo de Aplicaciones Web' },
+]
+
+const accept = () => {
+  // aquí guardaríamos los datos
+}
+const cancel = () => {
+  // aquí descartaríamos los cambios
+}
+</script>
+
+<template>
+  <form @submit.prevent="accept">
+    <div>
+      <label>id:</label>
+      <input type="text" v-model="user.id" disabled>
+      ---> <b>{ { user.id }}</b>
+    </div>
+    <div>
+      <label>nombre:</label>
+      <input type="text" v-model="user.nombre">
+      ---> <b>{ { user.nombre }}</b>
+    </div>
+    <div>
+      <label>apellidos:</label>
+      <input type="text" v-model="user.apellidos">
+      ---> <b>{ { user.apellidos }}</b>
+    </div>
+    <div>
+      <label>email:</label>
+      <input type="text" v-model="user.email">
+      ---> <b>{ { user.email }}</b>
+    </div>
+    <div>
+      <label>Sexo:</label>
+      <input type="radio" name="sexo" value="H" v-model="user.sexo">Hombre
+      <input type="radio" name="sexo" value="M" v-model="user.sexo">Mujer
+      ---> <b>{ { user.sexo }}</b>
+    </div>
+    <div>
+      <label>Ciclos:</label>
+      <div v-for="ciclo in ciclos" :key="ciclo.cod">
+        <input type="checkbox" v-model="user.ciclos" :value="ciclo.cod">{ { ciclo.desc }}
+      </div>
+      ---> <b>{ { user.ciclos }}</b>
+    </div>
+    <div>
+      <label>Tutor:</label>
+      <select v-model="user.tutor">
+        <option value="">No es tutor</option>
+        <option v-for="ciclo in ciclos" :key="ciclo.cod" :value="ciclo.cod">
+          { { ciclo.desc }}
+        </option>
+      </select>
+      ---> <b>{ { user.tutor }}</b>
+    </div>
+    <div>
+      <input type="checkbox" v-model="user.acepto">Acepto las condiciones
+      ---> <b>{ { user.acepto }}</b>
+    </div>
+    <div>
+      <button type="submit">Aceptar</button>
+      <button type="button" @click="cancel">Cancelar</button>
+    </div>
+  </form>
+  <p><b>user: </b>{ { user }}</p>
+</template>
+```
+
+Puedes probarlo en la [Vue Playground](https://play.vuejs.org/#eNqdlk1u2zAQha8y8EYJEFvo1lCEGOkiLZAumgJdxF1QFJ0yoUiWpBwHhg/TA2TVI/hiHZKy5NhRYHvHn+Hj94byjJeDidajec0GYxhklhquHVjmap1PJa+0Mg6WYNgMVjAzqoIEY5OpnEqqpHVQW2bg0gecLacSgJdj+HThR1JVhWFjSL7WRCZhiWgmBC+VxdU79lAbEtdZRbjAtUcbFq8o1zNdEKf4iNkYYtlCYcRNnFFOhVe5T2y1SC4gKclz8itsudopM44r8VLKtMOzztRsKlfnHXtUQfp7H7cEqhC+USyZpZ6SW4d0Fm45NYrLmTLV+q/jFM+9wHeGYQmsLrbPE8u3BCZlxSWKGEL5+p/EZWg1vxwiV5KqU/vMLDFGCaG80EQLTlFXSYaAtXBcC+KIFyX7Ms8HyfxkRTz6q8sToT6FmKezc7jMIbxzmgL5U69f4aEmpiRm/UoqNOHzWeLDWcx0m2YiKRM9xz0RMe6NACVVwRuJLI3fZO5xMsybt8hyr5F5o3Bl66LibqQNmzPpLqeDiDsdhCAMK/m8GeJEkIKJHL/SLI3DdodLXTtwL5qhhmMLVID5sFIlE7jgv/MRL3Gt5JYUgpXtyeFwmENW5MslNFGwWmVpsbk/7QDeY2l+J6fwxKOt032UGHAUTvcbPYWoPf0BVBtzFFesEacwhZMf8IT9o1jufDH6GMWQkitkkaTyU1++PBkRtZ/e7FPGiPwmPukJmre9mrf1IzN97n3MUeavY+3ds4+heD/+JvH2UFmBy6bEItn4ib1sNkZYkrbeY9cm/c3oU6EW+346tY3pbT10FKe+pqCllizddrHrv2kCx2TgR2gxewmwTDDqdplDP3rrVmmHxbZ9ONz8pgBrbwjN0rj93oEjsvt+ijpN7Aw96fL+dxCwCAdvvUkM5Afm8MC3jm0bmSdhAAIbJvaTksdG1VtcYvRhKEXtHOa1YYmNZHMjwZeI+33xcYbkVxQb6JN3EzodKlyHwZ5ER5KlvnnFoc6R38OPwUM3ToIF/ycsS7e63mD1H3VdIZk=).
 
 # Validar formularios
 Podemos validar el formulario "a mano" como hemos visto en JS:
 
-<script async src="//jsfiddle.net/juansegura/qmg5btx2/embed/"></script>
+```vue
+<script setup>
+import { ref } from 'vue'
+
+const user = ref({
+  id: 1,
+  nombre: 'Juan',
+  apellidos: 'Segura',
+  email: 'jsegura@cipfpbatoi.es',
+  sexo: '',
+  ciclos: ['smx', 'daw'],
+  tutor: 'daw',
+  acepto: true
+})
+
+const ciclos = [
+  { cod: 'smx', desc: 'Sistemas Microinformáticos y Redes' },
+  { cod: 'asix', desc: 'Administración de Sistemas Informáticos y Redes' },
+  { cod: 'dam', desc: 'Desarrollo de Aplicaciones Multiplataforma' },
+  { cod: 'daw', desc: 'Desarrollo de Aplicaciones Web' },
+]
+
+const errores = ref([])
+
+const checkForm = () => {
+  errores.value = []    // borramos los errores anteriores
+
+  // nombre: obligatorio y entre 5 y 50 caracteres
+  if (!user.value.nombre) {
+    errores.value.push('El nombre es obligatorio')
+  } else if (user.value.nombre.length < 5 || user.value.nombre.length > 50) {
+    errores.value.push('La longitud del nombre debe estar entre 5 y 50 caracteres')
+  }
+  // email: obligatorio y debe parecer un e-mail
+  if (!user.value.email) {
+    errores.value.push('El e-mail es obligatorio')
+  } else if (!/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(user.value.email)) {
+    errores.value.push('El e-mail introducido no es válido')
+  }
+  // sexo: obligatorio
+  if (!user.value.sexo) {
+    errores.value.push('Debes escoger el sexo')
+  }
+  // ciclos: obligatorio y como máximo puedes escoger 3
+  if (user.value.ciclos.length < 1 || user.value.ciclos.length > 3) {
+    errores.value.push('Debes marcar entre 1 y 3 ciclos')
+  }
+  // acepto: debe estar marcado
+  if (!user.value.acepto) {
+    errores.value.push('Debes aceptar las condiciones')
+  }
+
+  if (errores.value.length === 0) {
+    // aquí guardaríamos los datos
+  }
+}
+
+const cancel = () => {
+  // aquí descartaríamos los cambios
+}
+</script>
+
+<template>
+  <form @submit.prevent="checkForm">
+    <div v-if="errores.length > 0">
+      <p><b>Por favor, soluciona los siguientes errores:</b></p>
+      <ul>
+        <li v-for="error in errores" :key="error">{ { error }}</li>
+      </ul>
+    </div>
+    <div>
+      <label>id:</label>
+      <input type="text" v-model="user.id" disabled>
+    </div>
+    <div>
+      <label>nombre:</label>
+      <input type="text" v-model="user.nombre">
+    </div>
+    <div>
+      <label>apellidos:</label>
+      <input type="text" v-model="user.apellidos">
+    </div>
+    <div>
+      <label>email:</label>
+      <input type="text" v-model="user.email">
+    </div>
+    <div>
+      <label>Sexo:</label>
+      <input type="radio" name="sexo" value="H" v-model="user.sexo">Hombre
+      <input type="radio" name="sexo" value="M" v-model="user.sexo">Mujer
+    </div>
+    <div>
+      <label>Ciclos:</label>
+      <div v-for="ciclo in ciclos" :key="ciclo.cod">
+        <input type="checkbox" v-model="user.ciclos" :value="ciclo.cod">{ { ciclo.desc }}
+      </div>
+    </div>
+    <div>
+      <label>Tutor:</label>
+      <select v-model="user.tutor">
+        <option value="">No es tutor</option>
+        <option v-for="ciclo in ciclos" :key="ciclo.cod" :value="ciclo.cod">
+          { { ciclo.desc }}
+        </option>
+      </select>
+    </div>
+    <div>
+      <input type="checkbox" v-model="user.acepto">Acepto las condiciones
+    </div>
+    <div>
+      <button type="submit">Aceptar</button>
+      <button type="button" @click="cancel">Cancelar</button>
+    </div>
+  </form>
+</template>
+```
+
+Puedes probarlo en la [Vue Playground](https://play.vuejs.org/#eNqdVttuGzcQ/ZWJ0GJtxNI6NfJQYbWwkbRIg7oomgIFaqkFl0vJjLnLLS+KDUUfkw/IUz/BP9YhuTdJtqVaL+Jl5syZIedwV4OLqhotLRuMYZBoqnhlQDNjq3Ra8qKSysAKFJvDGuZKFhChbTQtpyWVpTZgNVMwcQZHq2kJwPMxvDpxo1IWmWJjiN5bUkZ+iVRMCJ5Ljasf2MIqEtZZQbjAtY/aL55TXs2rjBjJR0wHE81uJVqECeVUOJCrSBe30QlEOfkUzfyWsUaqcVgJMSmrDLoaZdm0XB931AMKkr9ydiugErnXiDnT1JHk2iA5DZecKsnLuVTF/RfDKfrdwW8MzSJYn/T9ieY9gIu84CWCKEL5/b8lLkOL+dMhcDkpOrS3TBOlpBDSAV1UglPElSVDglYYXgliiAMluzCfDoL5g2XBddbViaGtYro+5atZv4TXjN78iAFx8+gYJin4S1B7jJZEWOYKPAP8xTFkUilSYLau8A0uKQ1T3A0dsLdr7o7MBF/gPcBtLBArjWLwGkevT4ESrCk6Oi+8dnM4euHuYog5CgDHgc4WoVFl9fVR9IOowwBy6AWKjp3PGpjQzOPuwI4EKxfmGhLk8vkzPLqfIs8nKfxMsBDlghub40m0fHKWOVKGqMdSrjnW1arbZ7NYHqQiilFsUFsCGzqrh2rl3feVKrjvK9WL+K+ri+Gfp8PvR39/+3I4e3neTHE8nY7cbLb67mT9TcxHBlM82uFxIBGOhZG5pagmWDbHa3n/xWnLZmmCbPQoP1QAZ/Rk2LdYS7yvmsoFFhMPynlsBmokafMQqCwkYIvfcvyvrGvwFuasodJjElC6+/Vq635t7qdwdgDtgija3qRXSOqsJruZQKOTvcvnPfMHSxasD4juDRFLoOChZuQ8CE0buwHfRKgTnEwm0HWQI/mPvf8KC0tUTtT911ZKcqy4rhHXPXkiJcXT2tCmFsWJIVFmA4eSIuMOCUGSOLyGqcNLULKdurLUYSROY+Fc26zgZlQptsTqTqaDVg6ngzRwTnK+hOWQz3G3SbE9vdPWDA2rNMnSX6WCOVlKdQJaCutqRTwxzReWYxDWyuY4ibM0iasOwYp2jDPBMS7ybAJjxzSu0wGMb9hds4MsVquwB+t1EgveYcYtaBJjKr2sOhtBMiZSfPjR1Q/bHV5W1oC5qxjGMuzWYOTlsJCodbjgrxPPcS3nmmSC5QeGql+H54QLrt3x7InUfbA8J1jrfXC8oOTPieU9D47zwcni02EUyVEtB1CSwk2d4rmorj1x+m6XQbBI34UKPwPz8lHMS/uRqcMyexN0eCe30IehH7z8uX4IOti1g5+P8Iup15jbOfgez+TtLtkOrcmoj4ctFqZOd7DPuhbrJbQnud/9x+1ObpoJRs02Hf8lvJmIrAwqSltw3PzFP53eNInD9kMO/6NwD2ffYeI36SOVcPlvUUAN9rntrc+BRxSeLeRz4Qfbr9K+KJk1BstRhwny34ARLGDYf8w+zJDUOcUv7htH1L9PiPDGD3YgOiZJ7J6c1L1KvZdosP4Pr4eJ3Q==).
 
 Además deberíamos poner clase de error a los inputs con errores para destacarlos, poner el cursor en el primer input erróneo, etc.
 
