@@ -107,7 +107,7 @@ const routes = [
     component: AppHome
   },{
     path: '/about',
-    name: about,
+    name: 'about',
     component: AppAbout
   },{
     path: '/users',
@@ -134,7 +134,7 @@ Cada vez que cambie la URL en el navegador no cambiará todo el layout sino que 
 
 el componente indicado para esa ruta. Dicha etiqueta estará normalmente en el fichero _App.vue_.
 
-El modo _'history'_ de nuestro router indica que use rutas "amigables" y que no incluyan la # (piensa que en realidad no se están cargando diferentes páginas sino partes de una única página ya que es una SPA). Esta es la opción que escogeremos siempre en las aplicaciones SPA, aunque si nuestro servidor web usa ASP.NET o JSP habrá que decirle que ignore las URLs porque ya se ocupa de ellas Vue. La alternativa sería usar `createWebHashHistory()` pero en ese caso las rutas en vez de ser algo como `http://localhost:8080/products` serían `http://localhost:8080/#products`.
+El modo _'history'_ de nuestro router indica que use rutas "amigables" y que no incluyan la # (piensa que en realidad no se están cargando diferentes páginas sino partes de una única página ya que es una SPA). Esta es la opción que escogeremos siempre en las aplicaciones SPA, pero cuando la publiquemos en producción habrá que configurar el servidor web (Apache, Nginx, ...) para que ante cualquier URL que no corresponda a un fichero existente devuelva el _index.html_. Si no, al recargar la página o entrar directamente en una URL como `/products` el servidor buscará ese fichero, no lo encontrará y devolverá un error 404. En desarrollo no tenemos este problema porque el servidor de _Vite_ ya lo hace (podéis ver cómo configurar los distintos servidores en la [documentación de vue-router](https://router.vuejs.org/guide/essentials/history-mode.html#Example-Server-Configurations)). La alternativa sería usar `createWebHashHistory()` pero en ese caso las rutas en vez de ser algo como `http://localhost:8080/products` serían `http://localhost:8080/#products`.
 
 ### Opciones de cada ruta
 
@@ -368,8 +368,8 @@ También podemos usar un _watcher_ para detectar el cambio en la ruta:
 ```javascript
 import { watch } from 'vue';
 watch(
-    () => route,
-    (to, from) => {
+    () => route.params.id,
+    (newId, oldId) => {
         // Aquí cargamos los nuevos datos
     }
 );
@@ -387,16 +387,16 @@ export default {
 }
 ```
 
-Cada vez que cambie el valor de _route_ se ejecutará ese código y recibirá en el parámetro _to_ la nueva ruta y en _from_ el valor anterior de la variable. Veremos los _watchers_ más adelante o podéi consultar la [documentación de Vue](https://vuejs.org/guide/essentials/watchers.html).
+Cada vez que cambie el parámetro _id_ de la ruta se ejecutará ese código y recibirá en el parámetro _newId_ el nuevo valor y en _oldId_ el anterior. Fijaos que observamos `() => route.params.id` y no `() => route`: el objeto _route_ es siempre el mismo (lo que cambian son sus propiedades) así que un _watcher_ sobre él no se ejecutaría nunca. Veremos los _watchers_ más adelante o podéi consultar la [documentación de Vue](https://vuejs.org/guide/essentials/watchers.html).
 
 ## Vistas con nombre y subvistas
 Podemos cargar más de un componente usando varias etiquetas `<router-view>`. Por ejemplo si nestra página constará de 3 componentes (uno en la cabecera, otro el principal y otro en un _aside_) pondremos en el HTML:
 
-````html
+```html
 <router-view class="cabecera" name="top"></router-view>
 <router-view class="main"></router-view>
-<router-view class="aside" name="aside"></router-view>```
-````
+<router-view class="aside" name="aside"></router-view>
+```
 
 Para que se carguen los 3 componentes lo debemos indicar al definir las rutas:
 
@@ -411,28 +411,33 @@ Para que se carguen los 3 componentes lo debemos indicar al definir las rutas:
 }
 ```
 
-También un componente puede incluir su propia etiqueta `<router-view>` que cargue dentro de él un subcomponente en función de una subruta. Por [ejemplo](http://jsfiddle.net/yyx990803/L7hscd8h/) tenemos una ruta _/user/:id_ que carga un componente _User_ con el nombre y la imagen del usuario y debajo cargará, en función de la ruta:
+También un componente puede incluir su propia etiqueta `<router-view>` que cargue dentro de él un subcomponente en función de una subruta (son las **rutas anidadas**). Por ejemplo tenemos una ruta _/user/:id_ que carga un componente _User_ con el nombre y la imagen del usuario y debajo cargará, en función de la ruta:
 
 - _/user/:id_: debajo cargará el componente con el home del usuario
 - _/user/:id/profile_: debajo cargará el componente con el perfil del usuario
 - _/user/:id/posts_: debajo cargará el componente con los posts del usuario
-  Definiremos la ruta del siguiente modo:
+
+Definiremos la ruta con la propiedad **children**, que es un array de rutas como el principal. Fijaos que las rutas hijas no empiezan por `/` porque se añaden a la ruta del padre:
 
 ```javascript
 {
-  path: '/',
-  components: {
-    {
-      path: '/user/:id',
-      component: User,
-      children: [
-        { path: '', component: UserHome },
-        { path: 'profile', component: UserProfile },
-        { path: 'posts', component: UserPosts }
-      ]
-    }
-  }
+  path: '/user/:id',
+  component: User,
+  children: [
+    { path: '', component: UserHome },          // /user/:id
+    { path: 'profile', component: UserProfile }, // /user/:id/profile
+    { path: 'posts', component: UserPosts }      // /user/:id/posts
+  ]
 }
+```
+
+Y en el _template_ del componente _User_ pondremos el `<router-view>` donde se cargarán los componentes de las rutas hijas:
+```html
+<template>
+  <h2>{ { user.name }}</h2>
+  <img :src="user.photo" :alt="user.name">
+  <router-view></router-view>
+</template>
 ```
 
 Podemos consultar toda la información referente al router de Vue en [https://router.vuejs.org/](https://router.vuejs.org/).
@@ -517,21 +522,41 @@ const viewTodo = () => {
 ```vue
 <script setup>
 import { useRoute } from "vue-router";
-import { computed } from "vue";
+import { ref, computed, onMounted } from "vue";
 import { store } from "../store/index.js";
-const route = useRoute();
-const id = route.params.id;
 
-const todo = computed(() => {
-  return store.getTodoById(id);
+const route = useRoute();
+// computed para que se actualice si cambia el parámetro de la ruta
+// y Number porque los parámetros son siempre strings y los id de json-server son números
+const id = computed(() => Number(route.params.id));
+
+const todo = computed(() => store.getTodoById(id.value));
+
+const loading = ref(false);
+onMounted(async () => {
+  // si se entra directamente por la URL el store aún no tiene las tareas
+  if (store.state.todos.length === 0) {
+    loading.value = true;
+    try {
+      await store.fetchTodosAction();
+    } catch (error) {
+      alert("Error fetching todos: " + error.message);
+    } finally {
+      loading.value = false;
+    }
+  }
 });
 </script>
 
 <template>
   <div>
-    <h2>Tarea { { id }}</h2>
-    <p><strong>Título: </strong>{ { todo.title }}</p>
-    <p><strong>Hecha: </strong>{ { todo.done ? "Sí" : "No" }}</p>
+    <p v-if="loading">Cargando...</p>
+    <div v-else-if="todo">
+      <h2>Tarea { { id }}</h2>
+      <p><strong>Título: </strong>{ { todo.title }}</p>
+      <p><strong>Hecha: </strong>{ { todo.done ? "Sí" : "No" }}</p>
+    </div>
+    <p v-else>No existe la tarea { { id }}</p>
   </div>
 </template>
 ```
@@ -539,6 +564,11 @@ const todo = computed(() => {
 Obtiene el parámetro _id_ de la ruta usando `route.params.id` y usa ese valor para obtener la tarea del almacén y mostrar sus datos, como vemos en las _Dev Tools_:
 
 ![Vue Dev Tools mostrando la vista de una tarea](./img/devTools_TodoItem.png)
+
+Hay que tener en cuenta 3 cosas que harían que una versión más sencilla de este componente fallara:
+- los parámetros de la ruta son siempre _strings_ pero _json-server_ devuelve los _id_ como números, así que si buscamos la tarea comparando con `===` sin convertirlo no la encontraríamos (`'3' === 3` es _false_) y al hacer `todo.title` se produciría un error
+- si se entra directamente escribiendo la URL (o se recarga la página) no se ha pasado por _TodoList_ así que el _store_ estará vacío y hay que cargar las tareas
+- si guardáramos el _id_ en una constante (`const id = route.params.id`) no cambiaría al pasar de `/view/1` a `/view/2`, que es el problema que vimos en el apartado [Cambio de parámetros en una ruta](#cambio-de-parámetros-en-una-ruta). Por eso lo obtenemos con un _computed_
 
 En el _store_ hemos añadido el método _getTodoById(id)_ que devuelve la tarea con el id indicado:
 ```javascript
