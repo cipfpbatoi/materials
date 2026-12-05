@@ -24,11 +24,7 @@ Podéis ampliar la información en la [documentación de Vue](https://vuejs.org/
 ## Typescript en Vue
 El soporte de Typescript en Vue 3 es total ya que este framework ha sido totalmente reescrito en este lenguaje. Cuando creamos un nuevo proyecto una de las opciones que podemos marcar es _Typescript_ con lo que ya tendremos todo preparado para utilizar este lenguaje en nuestro proyecto. Veremos que al crearse el proyecto el fichero `main.js` ahora se llama **`main.ts`**. Además se crea un nuevo fichero llamado `tsconfig.json` con configuraciones por defecto para Typescript.
 
-Si queremos añadir Typescript a un proyecto ya existente lo añadiremos como _plugin_:
-```bash
-vue add typescript
-```
- Al hacerlo nos pregunta, entre otras cosas, si queremos convertir todos nuestros ficheros _.js_ a _.ts_.
+Si queremos añadir Typescript a un proyecto ya existente no hace falta configurar _Vite_, que ya entiende ficheros _.ts_ y componentes con `lang="ts"`. Pero _Vite_ sólo elimina los tipos, no los comprueba, así que para que se comprueben debemos instalar las dependencias `typescript` y `vue-tsc` y añadir los ficheros `tsconfig*.json`. Lo más sencillo es crear un proyecto nuevo con `npm create vue@latest` marcando la opción de _Typescript_ y copiar de él esos ficheros, las dependencias y el script `build` del `package.json` (que ejecuta `vue-tsc` antes de compilar). A partir de ahí podemos ir pasando nuestros ficheros a _.ts_ poco a poco.
 
 Para usar TS en un componente tenemos que indicarlo en la etiqueta `<script>`:
 ```vue
@@ -138,7 +134,7 @@ let futureStudent = {} as Student
 
 Esto nos permitirá hacer cosas como `futureStudent.name = 'Peter Parker'` sin que se produzcan errores de tipo. A esto se llama **_type assertions_**.
 
-Visual Studio Code incluye la extensión **VueDX** que nos informa al escribir código si un objeto tiene o no la propiedad que estamos escribiendo. Es muy recomendable instalarla cuando trabajamos con Typescript.
+La extensión de Visual Studio Code para Vue, **Vue - Official**, nos informa al escribir código si un objeto tiene o no la propiedad que estamos escribiendo. Es muy recomendable instalarla cuando trabajamos con Typescript.
 
 ### Creación automática de interfaces
 Tenemos utilidades que nos permiten generar automáticamente las interfaces de nuestra aplicación a partir de la documentación de la API o incluso a partir del fichero JSON de los datos. 
@@ -147,7 +143,30 @@ Un ejemplo es [Quicktype](https://quicktype.io/typescript) donde pegamos nuestro
 
 ## Tipado de _props_, _emits_, ...
 
-En Vue 3 con Javascript ya podíamos definir el tipo de las _props_ que pasamos a un componente, pero con Typescript esto es obligatorio. Por ejemplo:
+En Vue 3 con Javascript ya podíamos definir el tipo de las _props_ que pasamos a un componente. Con Typescript no es obligatorio hacerlo, pero sí muy recomendable porque así el editor nos avisará si le pasamos al componente una _prop_ que no existe o de un tipo incorrecto.
+
+En un componente con `<script setup lang="ts">` el tipo de las _props_ y de los parámetros de los _emits_ se indica pasándolo como tipo genérico a `defineProps` y `defineEmits`:
+```vue
+<script setup lang="ts">
+import type { Student } from '@/types'
+
+const props = defineProps<{
+  title: string
+  id?: string | number    // con ? indicamos que no es obligatoria
+  student: Student
+}>()
+
+const emit = defineEmits<{
+  addTodo: [todoTitle: string]    // nombre del evento: [parámetros que se le pasan]
+}>()
+
+const onSubmit = () => {
+  emit('addTodo', 'new To Do')
+}
+</script>
+```
+
+Si usamos la _Options API_ se hace dentro de `defineComponent`. Por ejemplo:
 
 ```typescript
 export default defineComponent({
