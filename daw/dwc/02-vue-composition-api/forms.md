@@ -330,9 +330,8 @@ Todo esto es incómodo y poco productivo. Para mejorarlo podemos usar una de las
 Una de las librerías más usadas para validar formularios en Vue es [VeeValidate](https://vee-validate.logaretm.com/v4/), donde podéis encontrar mucha información sobre su uso. Es una librería muy completa y permite hacer validaciones tanto síncronas como asíncronas. Para definir las reglas de validación podemos usar funciones propias o librerías como [yup](https://www.npmjs.com/package/yup), [zod](https://github.com/colinhacks/zod), [valibot](https://github.com/valibot/valibot), etc. que nos facilitan enormemente la tarea (también pueden usarse en Javascript Vanilla). Nosotros usaremos _yup_ que es una librería para crear esquemas de validación declarativos.
 
 La forma de instalarla es
-```[bash]
-npm install -S vee-validate
-npm install -S @vee-validate/yup
+```bash
+npm install vee-validate yup
 ```
 
 Yup permite definir un esquema de validación para los campos del formulario. Por ejemplo, para validar un email y una contraseña:
@@ -363,8 +362,8 @@ const { handleSubmit, resetForm, errors, setValues } = useForm({
 
 La segunda se encarga de definir cada campo del formulario, gestionando su estado y validación:
 ```javascript
-const { value: email, errorMessage: emailError, handleBlur: emailBlur } = useField('email');
-const { value: password, errorMessage: passwordError, handleBlur: passwordBlur } = useField('password');
+const { value: email, errorMessage: emailError } = useField('email');
+const { value: password, errorMessage: passwordError } = useField('password');
 ```
 
 Para gestionar el envío del formulario usaremos la función _handleSubmit_ que envuelve la función manejadora del evento `@submit` del formulario. Esta función recibe como parámetro un objeto _values_ con los valores de los inputs del formulario.
@@ -381,12 +380,12 @@ El _template_ del formulario quedaría así:
   <form @submit="onSubmit">
     <div>
       <input v-model="email" type="text" placeholder="Email" />
-      <span class="error">{ { errors.email }}</span>
+      <span class="error">{ { emailError }}</span>
     </div>
     
     <div>
       <input v-model="password" type="password" placeholder="Password" />
-      <span class="error">{ { errors.password }}</span>
+      <span class="error">{ { passwordError }}</span>
     </div>
     
     <button type="submit">Enviar</button>
@@ -505,45 +504,24 @@ const schema = yup.object({
 - `setFieldError`: Permite establecer un error personalizado en un campo específico
 - `validate`: Valida todos los campos del formulario manualmente
 - `validateField`: Valida un campo específico manualmente
-- `touched`, `dirty`: Objeto que indica qué campos han sido tocados, han sido modificados
-- `meta`: Metadata del formulario (touched, dirty, valid)
-- `setFieldTouched`, `setFieldDirty`: Marca un campo como "tocado" (interactuado), "sucio" (modificado)
+- `meta`: Metadata del formulario (touched, dirty, valid, ...). Por ejemplo `meta.value.valid` indica si el formulario es válido actualmente
+- `setFieldTouched`: Marca un campo como "tocado" (interactuado)
 - `submitCount`: Número de veces que se ha intentado enviar el formulario
 - `isSubmitting`: Indica si el formulario se está enviando actualmente
-- `isValid`: Indica si el formulario es válido actualmente
 
-Respecto a `useField` tenemos entre otras las siguientes funciones y propiedades:
-- `value`: Valor actual del campo
-- `errorMessage`: Mensaje de error actual del campo
-- `meta`: Metadata del campo (touched, dirty, valid)
-- `handleBlur`, `handleChange`: Función para manejar el evento blur del campo, el evento change del campo
+Respecto a `useField` devuelve, entre otras, las siguientes funciones y propiedades:
+- `value`: Valor actual del campo (es un _ref_ que enlazaremos con _v-model_)
+- `errorMessage`: Primer mensaje de error actual del campo
+- `errors`: Array con todos los mensajes de error actuales del campo
+- `meta`: Metadata del campo (touched, dirty, valid, ...)
+- `handleBlur`, `handleChange`: Funciones para manejar el evento blur y el evento change del campo
 - `setValue`: Permite establecer el valor del campo
-- `setError`: Permite establecer un error personalizado en el campo
+- `setErrors`: Permite establecer errores personalizados en el campo
+- `setTouched`: Marca el campo como "tocado" (interactuado)
 - `resetField`: Resetea el campo a su valor inicial
 - `validate`: Valida el campo manualmente
-- `initialValue`: Valor inicial del campo
-- `dirty`: Indica si el campo ha sido modificado
-- `touched`: Indica si el campo ha sido interactuado
-- `setTouched`, `setDirty`: Marca el campo como "tocado" (interactuado), "sucio" (modificado)
-- `valid`: Indica si el campo es válido actualmente
-- `validated`: Indica si el campo ha sido validado al menos una vez
-- `resetMeta`: Resetea la metadata del campo (touched, dirty, valid)
-- `setInitialValue`: Permite establecer el valor inicial del campo programáticamente
-- `setMeta`: Permite establecer la metadata del campo programáticamente
-- `validateOnMount`: Indica si el campo debe validarse al montarse
-- `validateOnValueUpdate`: Indica si el campo debe validarse al actualizar su valor
-- `validateOnBlur`: Indica si el campo debe validarse al perder el foco
-- `validateOnChange`: Indica si el campo debe validarse al cambiar su valor
-- `validateOnInput`: Indica si el campo debe validarse al recibir entrada del usuario
-- `bails`: Indica si la validación debe detenerse en el primer error encontrado
-- `lazy`: Indica si la validación debe ser perezosa (no automática)
-- `debounce`: Tiempo en milisegundos para debilitar la validación automática
-- `name`: Nombre del campo
-- `type`: Tipo del campo (text, checkbox, radio, etc.)
-- `rules`: Reglas de validación del campo
-- `as`: Elemento HTML o componente Vue que representa el campo (input, select, textarea, etc.)
-- `label`: Etiqueta del campo, usada en mensajes de error
-- `schema`: Esquema de validación del campo
+
+Además a `useField` le podemos pasar como 3º parámetro un objeto de opciones como `initialValue`, `label` (nombre del campo usado en los mensajes de error) o `validateOnValueUpdate` (si debe validarse cada vez que cambia su valor).
 
 ### Cargar datos iniciales de una API
 Si queremos cargar datos iniciales en el formulario desde una API podemos usar la función `setValues` proporcionada por `useForm`. Por ejemplo, si queremos cargar los datos de un usuario al montar el componente:
@@ -721,7 +699,7 @@ setLocale({
     required: 'El campo ${path} no puede estar vacío'
   },
   string: { // sólo las reglas 'min' de campos 'string'
-    min: 'El campo ${path} debe tener al menos ${max} caracteres'
+    min: 'El campo ${path} debe tener al menos ${min} caracteres'
   },
   number: { // sólo las reglas 'min' de campos 'number'
     min: 'El valor del campo debe ser mayor que ${min}',
@@ -732,11 +710,11 @@ setLocale({
 ### Validación personalizada con yup
 Si lo que queremos validar no lo hace ningún validador de _yup_ podemos crear nuestra propia regla usando el validador `test()` que como 1º parámetro recibe el nombre de la regla, como 2º el mensaje de error a mostrar y como 3º una función que recibe el valor del campo y devolverá _true/false_ indicando si es válido o no. Por ejemplo el campo _seed_ debe ser múltiplo de 7:
 
-```javascipt
+```javascript
 const mySchema = yup.object({
   seed: yup.number().required().test('seven-multiplo', 'El valor debe ser múltiplo de 7', (value) => {
     return !(value % 7)
-  },
+  }),
   ...
 })
 ```
@@ -819,7 +797,7 @@ defineProps(['titulo', 'nombre'])
 Podemos encontrar más información, como tener varios _v-model_ en un mismo componente, en la [documentación de Vue](https://vuejs.org/guide/components/v-model.html).
 
 ### Validación con Vee Validate
-Esto mismo podemos hacer si estamos usando _VeeValidate_ para validar nuestro formulario. Tenemos toda la información en la [documentación oficial](https://vee-validate.logaretm.com/v3/advanced/refactoring-forms.html).
+Esto mismo podemos hacer si estamos usando _VeeValidate_ para validar nuestro formulario. Tenemos toda la información en la [documentación oficial](https://vee-validate.logaretm.com/v4/guide/composition-api/custom-inputs/).
 
 ## Slots
 Ya vimos al hablar de la [comunicación entre componentes](./comunicar_componentes.md#slots) que un _slot_ es una ranura en un subcomponente que, al renderizarse, se rellena con lo que le pasa el padre.
