@@ -78,9 +78,9 @@ Vamos a ver la solución. Puedes descargarla desde el [repositorio de Github](ht
 ### App.vue
 ```vue
 <script setup>
-import DelAll from "./components/delAll.vue";
-import AddItem from "./components/addItem.vue";
-import TodoList from "./components/todoList.vue";
+import DelAll from "./components/DelAll.vue";
+import AddItem from "./components/AddItem.vue";
+import TodoList from "./components/TodoList.vue";
 </script>
 
 <template>
@@ -100,9 +100,9 @@ Para usar un componente en la sintaxis de _Options API_ tenemos que importarlo e
 
 ```vue
 <script>
-import DelAll from "./components/delAll.vue";
-import AddItem from "./components/addItem.vue";
-import TodoList from "./components/todoList.vue";
+import DelAll from "./components/DelAll.vue";
+import AddItem from "./components/AddItem.vue";
+import TodoList from "./components/TodoList.vue";
 
 export default {
   components: {
@@ -166,7 +166,7 @@ Este componente es el formulario para añadir una nueva tarea. De momento el mé
 ```vue
 <script setup>
 import { ref } from "vue";
-import TodoItem from "./todoItem.vue";
+import TodoItem from "./TodoItem.vue";
 
 const todos = ref([
   { id: 1, title: "Learn JavaScript", done: false  },
