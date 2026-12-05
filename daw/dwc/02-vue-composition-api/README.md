@@ -18,4 +18,4 @@ En este bloque vamos a conocer el framework **Vue** que es uno de los más utili
 15. [Y más...](./09-cosas.md)
 
 
-Podemos encontrar infinidad de documentación en Internet para ampliar lo que veremos en este bloque. Hay que destacar especialmente la [documentación oficial de Vue 3](https://v3.vuejs.org/) que es muy completa. También podemos encontrar gran cantidad de páginas, tutoriales y libros.
+Podemos encontrar infinidad de documentación en Internet para ampliar lo que veremos en este bloque. Hay que destacar especialmente la [documentación oficial de Vue 3](https://vuejs.org/) que es muy completa. También podemos encontrar gran cantidad de páginas, tutoriales y libros.
