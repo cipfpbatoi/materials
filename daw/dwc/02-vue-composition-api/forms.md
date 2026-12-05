@@ -176,12 +176,12 @@ El _template_ del formulario quedaría así:
   <form @submit="onSubmit">
     <div>
       <input v-model="email" type="text" placeholder="Email" />
-      <span class="error">{{ errors.email }}</span>
+      <span class="error">{ { errors.email }}</span>
     </div>
     
     <div>
       <input v-model="password" type="password" placeholder="Password" />
-      <span class="error">{{ errors.password }}</span>
+      <span class="error">{ { errors.password }}</span>
     </div>
     
     <button type="submit">Enviar</button>
@@ -422,7 +422,7 @@ const onSubmit = handleSubmit(async (values) => {
           type="text" 
           :class="{ 'input-error': errors.nombre }"
         />
-        <span v-if="errors.nombre" class="error">{{ errors.nombre }}</span>
+        <span v-if="errors.nombre" class="error">{ { errors.nombre }}</span>
       </div>
 
       <!-- Email -->
@@ -434,7 +434,7 @@ const onSubmit = handleSubmit(async (values) => {
           type="email" 
           :class="{ 'input-error': errors.email }"
         />
-        <span v-if="errors.email" class="error">{{ errors.email }}</span>
+        <span v-if="errors.email" class="error">{ { errors.email }}</span>
       </div>
 
       <!-- Edad -->
@@ -446,7 +446,7 @@ const onSubmit = handleSubmit(async (values) => {
           type="number" 
           :class="{ 'input-error': errors.edad }"
         />
-        <span v-if="errors.edad" class="error">{{ errors.edad }}</span>
+        <span v-if="errors.edad" class="error">{ { errors.edad }}</span>
       </div>
 
       <!-- Género (Radio buttons) -->
@@ -466,7 +466,7 @@ const onSubmit = handleSubmit(async (values) => {
             Otro
           </label>
         </div>
-        <span v-if="errors.genero" class="error">{{ errors.genero }}</span>
+        <span v-if="errors.genero" class="error">{ { errors.genero }}</span>
       </div>
 
       <!-- Términos (Checkbox) -->
@@ -475,7 +475,7 @@ const onSubmit = handleSubmit(async (values) => {
           <input type="checkbox" v-model="terminos" />
           Acepto los términos y condiciones
         </label>
-        <span v-if="errors.terminos" class="error">{{ errors.terminos }}</span>
+        <span v-if="errors.terminos" class="error">{ { errors.terminos }}</span>
       </div>
 
       <!-- Botones -->
@@ -486,9 +486,9 @@ const onSubmit = handleSubmit(async (values) => {
 
       <!-- Estado del formulario (solo para debug) -->
       <div class="debug" v-if="false">
-        <p>Valid: {{ meta.valid }}</p>
-        <p>Dirty: {{ meta.dirty }}</p>
-        <p>Touched: {{ meta.touched }}</p>
+        <p>Valid: { { meta.valid }}</p>
+        <p>Dirty: { { meta.dirty }}</p>
+        <p>Touched: { { meta.touched }}</p>
       </div>
     </form>
   </div>
