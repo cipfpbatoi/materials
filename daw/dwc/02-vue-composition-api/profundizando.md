@@ -364,86 +364,84 @@ Los principales _hooks_ son:
 ## Componentes asíncronos
 En proyectos grandes con centenares de componentes podemos hacer que en cada momento se carguen sólo los componentes necesarios de manera que se ahorra mucho tiempo de carga de la página.
 
-Para que un componente se cargue asíncronamente al registrarlo se hace como un objeto que será una función que importe el componente. Un componente normal (síncrono) se registraría así:
+Para que un componente se cargue asíncronamente en lugar de importarlo directamente usamos la función **`defineAsyncComponent`**, a la que le pasamos una función que importa el componente. Un componente normal (síncrono) se importaría así:
 ```vue
-<script>
+<script setup>
 import ProductItem from './ProductItem.vue'
-
-export default {
-    name: 'products-table',
-    components: {
-        ProductItem,
-    },
 ...
-}
 </script>
 ```
 
-Si queremos que se cargue asíncronamente no lo importamos hasta se registra:
+Si queremos que se cargue asíncronamente no lo importamos hasta que se vaya a renderizar:
 ```vue
-<script>
-export default {
-    name: 'products-table',
-    components: {
-        ProductItem: () => import('./ProductItem.vue'),
-    },
+<script setup>
+import { defineAsyncComponent } from 'vue'
+
+const ProductItem = defineAsyncComponent(() => import('./ProductItem.vue'))
 ...
-}
 </script>
 ```
 
-También podemos decirle que espere un tiempo a cargar el componente (delay) e incluso qué componente queremos cargar mientras está cargando el componente o cuál cargar si hay un error al cargarlo:
+En el _template_ se usa igual que cualquier otro componente. Vite generará un fichero JS aparte para ese componente que sólo se descargará la primera vez que haya que mostrarlo.
+
+También podemos decirle qué componente queremos mostrar mientras está cargando el componente (y cuánto tiempo esperar antes de mostrarlo) o cuál mostrar si hay un error al cargarlo:
 ```vue
-<script>
-export default {
-    name: 'products-table',
-    components: {
-        ProductItem: () => ({
-            component: import('./ProductItem.vue'),
-            delay: 500,       // en milisegundos
-            timeout: 6000,
-            loading: compLoading,   // componente que cargará mientras se está cargando
-            error: compError,       // componente que cargará si hay un error,
-        })
-    },
+<script setup>
+import { defineAsyncComponent } from 'vue'
+import CompLoading from './CompLoading.vue'
+import CompError from './CompError.vue'
+
+const ProductItem = defineAsyncComponent({
+  loader: () => import('./ProductItem.vue'),
+  loadingComponent: CompLoading,  // componente que se mostrará mientras se está cargando
+  delay: 200,                     // milisegundos a esperar antes de mostrar el loadingComponent
+  errorComponent: CompError,      // componente que se mostrará si hay un error al cargarlo
+  timeout: 6000,                  // si tarda más de esto (en ms) se considera un error
+})
 ...
-}
 </script>
 ```
+
+Podemos encontrar más información en la [documentación de Vue](https://vuejs.org/guide/components/async.html).
 
 ## Custom Directives
-Podemos crear nuestras propias directivas para usar en los elementos que queramos. Se definen en un fichero .js con `Vue.directive` y le pasamos su nombre y un objeto con los estados en que queremos que reaccione. Por ejemplo vamos a hacer una directiva para que se le asigne el foco al elemento al que se la pongamos, que será de tipo _input_:
-```javascript
-import Vue from 'vue'
+Podemos crear nuestras propias directivas para usar en los elementos que queramos. Una directiva es un objeto con los estados del elemento en que queremos que reaccione. Por ejemplo vamos a hacer una directiva para que se le asigne el foco al elemento al que se la pongamos, que será de tipo _input_.
 
-Vue.directive('focus', {
-  mounted(el) {
-    el.focus();
-  }
-})
-```
-
-Para usarla en un componente la importamos y ya podemos usarla en el _template_:
+En un componente con `<script setup>` cualquier variable cuyo nombre empiece por **v** seguida de una mayúscula se puede usar como directiva en el _template_. Así, la variable _vFocus_ será la directiva _v-focus_:
 ```vue
+<script setup>
+const vFocus = {
+  mounted: (el) => el.focus()
+}
+</script>
+
 <template>
   ...
   <input v-focus type="text" name="nombre">
   ...
 </template>
-
-<script setup>
-import focus from './focus.js'
-...
-</script>
 ```
 
-Si queremos utilizarla en muchos componentes podemos importarla en el _main.js_ y así estará disponible para todos los componentes.
+Si queremos utilizarla en muchos componentes podemos registrarla de forma global en el _main.js_ con `app.directive`, pasándole su nombre (sin la _v-_) y el objeto. Así estará disponible en todos los componentes sin tener que importarla:
+```javascript
+const app = createApp(App)
+
+app.directive('focus', {
+  mounted: (el) => el.focus()
+})
+
+app.mount('#app')
+```
 
 Los estados de la directiva en los que podemos actuar son:
-- **mounted**: cuando se inserte la directiva
-- **updated**: cuando se actualice el componente que contiene la directiva
-- **beforeMount**: cuando se enlaza la directiva al componente por primera vez, antes de montar el componente
+- **created**: antes de que se apliquen al elemento sus atributos y _listeners_
+- **beforeMount**: justo antes de insertar el elemento en el DOM
+- **mounted**: cuando el componente que contiene el elemento se ha montado
+- **updated**: cuando se actualice el componente que contiene el elemento
+- **unmounted**: cuando se desmonte el componente que contiene el elemento
 - ...
+
+Podemos encontrar más información en la [documentación de Vue](https://vuejs.org/guide/reusability/custom-directives.html).
 
 ## Imágenes
 Si se trata de imágenes estáticas lo más sencillo es ponerlas dentro de la carpeta `public` y hacer referencia a ellas usando **ruta absoluta**. Todo lo que está en _public_ se referencia como si estuviera en la raíz de nuestra aplicación:
