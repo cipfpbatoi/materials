@@ -37,16 +37,18 @@ No es necesario que todos los componentes estén en Typescript (o Javascript) si
 
 ## Tipos de datos
 Los tipos de datos que podemos encontrar en Typescript son:
-- String
-- Number
-- Boolean
-- Array
-- Tuple (como un array con un número fijo de elementos)
-- Enum (permite asignar nombres _amigables_ a conjuntos de números)
-- Function
-- Object
-- Any (puede ser de cualquier tipo)
-- Void (se aplica a funciones que no devuelven nada)
+- `string`
+- `number`
+- `boolean`
+- Arrays (`string[]`, `number[]`, ...)
+- Tuplas (como un array con un número fijo de elementos, ej. `[string, number]`)
+- `enum` (permite asignar nombres _amigables_ a conjuntos de números)
+- Funciones
+- `object`
+- `any` (puede ser de cualquier tipo)
+- `void` (se aplica a funciones que no devuelven nada)
+
+Los tipos primitivos se escriben en minúscula (`string`, `number`, `boolean`). `String`, `Number` o `Boolean` en mayúscula son los objetos envoltorio de Javascript y no deben usarse como tipos.
 
 ## Definir variables
 El tipo de datos de una variable lo indicamos al definirla con el caràcter `:` (dos puntos):
@@ -257,8 +259,8 @@ function addItemToList<Type>(item: Type, list: Type[]): Type[] {
     return list
 }
 
-const numberList = addItemList<number>(123, [])
-const stringList = addItemList<string>('manzanas', [])
+const numberList = addItemToList<number>(123, [])
+const stringList = addItemToList<string>('manzanas', [])
 ```
 
 ## Clases
@@ -289,23 +291,33 @@ class Student {
        this.age = age;
     }
 
-    getNia(nia:string){
-       this.nia = nia;
+    getNia(): string {
+       return this.nia;
     }
 }
 ```
 
-Los _getters_ y _setters_ también pueden definirse como:
+Los _getters_ y _setters_ también pueden definirse con `get` y `set`. En ese caso el atributo debe tener un nombre diferente al del _getter_ (si no, `this.name` dentro de `get name()` se llamaría a sí mismo infinitamente). Lo habitual es usar un campo privado de Javascript (que empieza por `#`) o un nombre que empiece por `_`:
 ```typescript
-    ...
-    get name(){
-       return this.name;
+class Student {
+    #name: string;
+
+    constructor(name: string) {
+        this.#name = name;
     }
 
-    set name(name:string){
-       this.name = name;
+    get name(): string {
+       return this.#name;
     }
-    ...
+
+    set name(name: string) {
+       this.#name = name;
+    }
+}
+
+const student = new Student('Peter')
+student.name = 'Peter Parker'   // llama al set
+console.log(student.name)       // llama al get
 ```
 
 Sería conveniente definir una interfaz para el objeto Student:
@@ -319,6 +331,10 @@ interface IStudent {
 }
 
 class Student implements IStudent {
+    name: string;
+    age: number;
+    nia: string;
+
     constructor(name:string ,age:number, nia:string){
         this.name = name;
         this.age = age;
@@ -326,7 +342,7 @@ class Student implements IStudent {
     }
     ...
 
-    function greeting() {
+    greeting() {
       console.log('Hi ' + this.name)
     }
 }
@@ -335,4 +351,23 @@ class Student implements IStudent {
 La interfaz obliga a las clases que la implementen a definir, al menos, todas las propiedades y todos los métodos de la interfaz.
 
 ## Decoradores
-Otra utilidad importante de Typescript son los decoradores que permiten "decorar" un constructor o método, es decir, personalizarlo para que haga algo ligeramente diferente a lo que hace el genérico.
+Otra utilidad importante de Typescript son los decoradores que permiten "decorar" una clase, un método o un atributo, es decir, personalizarlo para que haga algo ligeramente diferente a lo que hace el genérico. Un decorador es una función que se aplica poniendo su nombre precedido de `@` delante de lo que decora. Por ejemplo, un decorador que muestra por consola cada vez que se llama a un método:
+```typescript
+function log(method: any, context: ClassMethodDecoratorContext) {
+  return function (this: any, ...args: any[]) {
+    console.log(`Llamando a ${String(context.name)} con`, args)
+    return method.call(this, ...args)
+  }
+}
+
+class Calculadora {
+  @log
+  suma(a: number, b: number): number {
+    return a + b
+  }
+}
+
+new Calculadora().suma(2, 3)    // muestra "Llamando a suma con [2, 3]"
+```
+
+En Vue con la _Composition API_ no se usan, pero sí son muy utilizados en otros frameworks como _Angular_. Podéis ampliar la información en la [documentación de Typescript](https://www.typescriptlang.org/docs/handbook/decorators.html).
