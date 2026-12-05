@@ -71,7 +71,7 @@ App.vue
 
 El \<template> del componente principal **App.vue** simplemente mostrará el título y mostrará cada uno de los componentes indicados (_todo-list_, _todo-add_ y _todo-del-all_).
 
-**NOTA**: Nuestra aplicación ya tiene una estructura básica formada por varios componentes pero no funciona porque los datos que se declaran en un componenete son locales al mismo y no son accesibles desde otros componentes. Para solucionar esto necesitamos un sistema de comunicación entre componentes, lo que veremos en el siguiente capítulo de [comunicación entre componentes](./comunicacar-componentes).
+**NOTA**: Nuestra aplicación ya tiene una estructura básica formada por varios componentes pero no funciona porque los datos que se declaran en un componenete son locales al mismo y no son accesibles desde otros componentes. Para solucionar esto necesitamos un sistema de comunicación entre componentes, lo que veremos en el siguiente capítulo de [comunicación entre componentes](./comunicar_componentes.md).
 
 Vamos a ver la solución. Puedes descargarla desde el [repositorio de Github](https://github.com/juanseguravasco/vue-todo-list/tree/3-componentes).
 
@@ -227,4 +227,4 @@ A continuación tenemos el método para borrar la tarea que ya teníamos y un nu
 Como veis el método para borrar la tarea no funciona porque no tenemos acceso al array de tareas, pero sí que funciona el de marcarla como hecha o no hecha ya que actúa sobre la tarea que sí tenemos. Sin embargo esta no es una buena forma de hacerlo ya que estamos modificando una variable que nos pasan como parámetro y eso nunca es adecuado. Veremos cómo hacerlo correctamente en el siguiente apartado.
 
 ### Ejercicio
-Con lo que sabemos hasta ahora podemos hacer que la aplicación funcione, aunque no de la manera más correcta. Intenta hacerlo tú mismo antes de ver la mejor forma de hacerlo en el siguiente apartado sobre [comunicación entre componentes](./comunicacion-componentes).
+Con lo que sabemos hasta ahora podemos hacer que la aplicación funcione, aunque no de la manera más correcta. Intenta hacerlo tú mismo antes de ver la mejor forma de hacerlo en el siguiente apartado sobre [comunicación entre componentes](./comunicar_componentes.md).
