@@ -192,10 +192,13 @@ Tenemos varios métodos para navegar por código:
 
 Estos métodos son equivalentes a los métodos _history.push()_, _history.replace()_ y _history.go()_ de Javascript.
 
-Además podemos pasar a `push()` y `replace()` funciones _callback_ que se ejecutarán al cambiar la ruta si todo va bien o si hay algún error.
+Además `push()` y `replace()` devuelven una promesa que se resuelve cuando ha terminado la navegación, así que podemos esperar a que acabe con `await`. Si la navegación no se ha podido hacer (por ejemplo porque un _guard_ la ha cancelado) la promesa se resuelve con un objeto que describe el fallo y si todo ha ido bien se resuelve con _undefined_:
 
 ```javascript
-router.push(location, onComplete?, onAbort?)
+const failure = await router.push('/about');
+if (failure) {
+  // no se ha cambiado de ruta
+}
 ```
 
 En _Options API_ no es necesario el _useRouter_ sino que se accede directamente desde `this.$router`:
@@ -347,20 +350,20 @@ Podés obtener más información en la [documentación de Vue-router](https://ro
 ## Cambio de parámetros en una ruta
 Si cambiamos a la misma ruta pero con distintos parámetros Vue reutiliza la instancia del componente y no vuelve a lanzar sus _hooks_ (created, mounted, ...). Esto hará que no se ejecute el código que tengamos allí. Por ejemplo supongamos que en una ruta '/edit/5' al cargar el componente se pide el registro 5 y se muestra en la página. Si a continuación cargamos la ruta '/edit/8' seguiremos viendo los datos del registro 5.
 
-Podemos solucionar esto desde el _router_ o desde el componente.
+Podemos solucionar esto de 2 formas, ambas en el componente.
 
-Desde el _router_ podemos usar el elemento `beforeRouteUpdate` y realizar allí la carga de los datos:
+Podemos usar el _guard_ de componente `onBeforeRouteUpdate`, que se ejecuta cuando cambia la ruta pero se sigue mostrando el mismo componente, y realizar allí la carga de los datos:
 
-```javascrip
-beforeRouteUpdate (to, from, next) {
-    // Código que responde al cambio. En 'to' tenemos la ruta anterior y en 'from' la nueva
-    // antes de acabar hay que llamar a next()
-    // Aquí cargamos los nuevos datos
-    next();
-}
+```javascript
+import { onBeforeRouteUpdate } from 'vue-router';
+
+onBeforeRouteUpdate(async (to, from) => {
+    // Código que responde al cambio. En 'to' tenemos la ruta nueva y en 'from' la anterior
+    // Aquí cargamos los nuevos datos usando to.params.id (route.params.id aún tiene el valor anterior)
+});
 ```
 
-Desde el componente podemos usar un _watcher_ para detectar el cambio en la ruta:
+También podemos usar un _watcher_ para detectar el cambio en la ruta:
 
 ```javascript
 import { watch } from 'vue';
