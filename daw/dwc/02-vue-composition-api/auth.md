@@ -1,25 +1,24 @@
 # Autenticación en Vue 3
 - [Autenticación en Vue 3](#autenticación-en-vue-3)
-  - [1. Introducción](#1-introducción)
-  - [2. Arquitectura recomendada](#2-arquitectura-recomendada)
-  - [3. Store de autenticación](#3-store-de-autenticación)
-  - [4. Servicio API con Axios e interceptores](#4-servicio-api-con-axios-e-interceptores)
-    - [4.1 Interceptor de Request](#41-interceptor-de-request)
-    - [4.2 Interceptor de Response](#42-interceptor-de-response)
-  - [5. Protección de rutas con Router](#5-protección-de-rutas-con-router)
-  - [6. Vista Login](#6-vista-login)
-  - [7. Expiración del Token (JWT)](#7-expiración-del-token-jwt)
+  - [Introducción](#introducción)
+  - [Arquitectura recomendada](#arquitectura-recomendada)
+  - [Store de autenticación](#store-de-autenticación)
+  - [Servicio API con Axios e interceptores](#servicio-api-con-axios-e-interceptores)
+    - [Interceptor de _request_](#interceptor-de-request)
+    - [Interceptor de _response_](#interceptor-de-response)
+    - [Importaciones circulares](#importaciones-circulares)
+  - [Protección de rutas con Router](#protección-de-rutas-con-router)
+  - [Vista Login](#vista-login)
+  - [Expiración del Token (JWT)](#expiración-del-token-jwt)
     - [Opción recomendada (simple)](#opción-recomendada-simple)
     - [Opción avanzada: comprobar expiración manualmente](#opción-avanzada-comprobar-expiración-manualmente)
-  - [8. Refresh Token](#8-refresh-token)
+  - [Refresh Token](#refresh-token)
     - [¿Qué es un Refresh Token?](#qué-es-un-refresh-token)
     - [Flujo completo](#flujo-completo)
     - [Ejemplo básico de refresh en interceptor](#ejemplo-básico-de-refresh-en-interceptor)
-  - [9. Resumen Final](#9-resumen-final)
-  - [10. Conclusión](#10-conclusión)
+  - [Resumen](#resumen)
 
-
-## 1. Introducción
+## Introducción
 
 La autenticación basada en tokens funciona de la siguiente manera:
 
@@ -36,9 +35,7 @@ Authorization: Bearer <token>
 
 Si el servidor responde `401 Unauthorized`, significa que el token no es válido o ha expirado y el usuario debe autenticarse de nuevo.
 
----
-
-## 2. Arquitectura recomendada
+## Arquitectura recomendada
 
 ```
 src/
@@ -54,11 +51,9 @@ src/
 
 Separar responsabilidades evita código desordenado y difícil de mantener.
 
----
+## Store de autenticación
 
-## 3. Store de autenticación
-
-📄 `stores/auth.js`
+Fichero `stores/auth.js`
 
 ```js
 import { defineStore } from 'pinia'
@@ -72,7 +67,7 @@ export const useAuthStore = defineStore('auth', () => {
   const isAuthenticated = computed(() => !!token.value)
 
   async function login(credentials) {
-    const response = await api.users.login(credentials)
+    const response = await api.post('/login', credentials)
 
     token.value = response.data.token
     localStorage.setItem('token', token.value)
@@ -92,7 +87,7 @@ export const useAuthStore = defineStore('auth', () => {
 })
 ```
 
-Aquí se centraliza el estado de la autenticación. En muchas ocasiones no nos interesará sólo el token sino un objeto _user_ con la información del usuario autenticado que nos devolverá el _backend_ tras autenticarse, per exemple:
+Aquí se centraliza el estado de la autenticación. En muchas ocasiones no nos interesará sólo el token sino un objeto _user_ con la información del usuario autenticado que nos devolverá el _backend_ tras autenticarse, por ejemplo:
 
 ```js
 const user = ref({
@@ -104,25 +99,26 @@ const user = ref({
 
 La inicialización del token se hace leyendo el valor de `localStorage` para mantener la sesión tras recargar la página.
 
+**OJO**: cualquier código Javascript que se ejecute en nuestra página puede leer el _localStorage_, así que si nuestra aplicación tiene una vulnerabilidad XSS (un atacante consigue inyectar código Javascript, por ejemplo con `v-html` sobre datos que ha escrito un usuario) podrá robar el token y hacerse pasar por el usuario. Por eso hay que evitar el XSS (Vue ya escapa todo lo que mostramos con `{ { }}`) y los tokens deben caducar pronto. La alternativa más segura es que el servidor guarde el token en una _cookie_ _HttpOnly_, que no es accesible desde Javascript.
+
 El _computed_ que creamos permite siempre saber si el usuario está autenticado o no y al estar cacheado sólo se ejecutará de nuevo cuando el token cambie.
 
----
+## Servicio API con Axios e interceptores
 
-## 4. Servicio API con Axios e interceptores
-
-📄 `services/api.js`
+Fichero `services/api.js`
 
 ```js
 import axios from 'axios'
-import router from '@/router'
 import { useAuthStore } from '@/stores/auth'
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL
 })
+
+export default api
 ```
 
-### 4.1 Interceptor de Request
+### Interceptor de _request_
 
 Añade automáticamente el token a todas las peticiones.
 
@@ -140,20 +136,22 @@ api.interceptors.request.use((config) => {
 })
 ```
 
-### 4.2 Interceptor de Response
+### Interceptor de _response_
 
 Detecta errores 401 y redirige al login.
 
 ```js
 api.interceptors.response.use(
   response => response,
-  error => {
+  async error => {
 
     if (error.response?.status === 401) {
 
       const authStore = useAuthStore()
       authStore.logout()
 
+      // importamos el router aquí y no al principio del fichero (ver más abajo)
+      const { default: router } = await import('@/router')
       router.replace({
         path: '/login',
         query: { redirect: router.currentRoute.value.fullPath }
@@ -170,11 +168,14 @@ Si el backend devuelve `401`:
 - Se redirige al login.
 - Se guarda la ruta que el usuario intentaba visitar.
 
----
+### Importaciones circulares
+Fijaos que el _store_ importa `services/api.js`, el _router_ importa el _store_ y el interceptor de `api.js` necesita el _router_. Si en `api.js` importáramos el _router_ al principio del fichero (`import router from '@/router'`) tendríamos una **importación circular**: _router_ → _store_ → _api_ → _router_. Al cargarse los módulos uno de ellos se ejecutaría cuando el otro aún no está inicializado. Mientras lo importado sólo se use dentro de funciones suele funcionar, pero es frágil: en cuanto algún módulo use lo importado al cargarse (o cambie el orden de los _imports_) aparecen errores del tipo _Cannot access 'router' before initialization_ difíciles de entender.
 
-## 5. Protección de rutas con Router
+Para evitarlo en el interceptor obtenemos el _router_ de forma perezosa con `await import('@/router')`, que sólo se ejecuta cuando hay un error 401 y para entonces todos los módulos ya están cargados. Con el _store_ no tenemos ese problema porque `useAuthStore()` sólo se llama dentro de las funciones de los interceptores, no al cargar el fichero.
 
-📄 `router/index.js`
+## Protección de rutas con Router
+
+Fichero `router/index.js`
 
 ```js
 import { createRouter, createWebHistory } from 'vue-router'
@@ -199,19 +200,15 @@ const router = createRouter({
   routes
 })
 
-router.beforeEach((to, from, next) => {
+router.beforeEach((to, from) => {
 
   const authStore = useAuthStore()
 
   if (to.meta.requiresAuth && !authStore.isAuthenticated) {
-
-    next({
+    return {
       path: '/login',
       query: { redirect: to.fullPath }
-    })
-
-  } else {
-    next()
+    }
   }
 
 })
@@ -226,27 +223,29 @@ Además de simplemente proteger una ruta podemos indicar para qué roles se perm
 { path: '/datos', component: DatosView, meta: { requiresAuth: true, roles: ['admin','vendor'] } },
 ...
 
-router.beforeEach((to, from, next) => {
+router.beforeEach((to, from) => {
   const authStore = useAuthStore()
   if (to.meta.requiresAuth && !authStore.isAuthenticated) {
-    next({
+    return {
       path: '/login',
       query: { redirect: to.fullPath }
-    })
-  } else if (to.meta.roles?.length) {
-    const role = auth.role
-    if (!role || !to.meta.roles.includes(role)) next('/forbidden')
-  } else {
-    next()
+    }
+  }
+  if (to.meta.roles?.length) {
+    // suponemos que el store guarda el objeto user con su rol, como vimos antes
+    const role = authStore.user?.role
+    if (!role || !to.meta.roles.includes(role)) {
+      return '/forbidden'
+    }
   }
 })
 ```
 
----
+Si el _guard_ no devuelve nada se permite la navegación, así que no tenemos que preocuparnos de llamar a ninguna función en cada caso (con el antiguo parámetro `next` era fácil olvidar llamarlo en alguna rama y la navegación se quedaba colgada).
 
-## 6. Vista Login
+## Vista Login
 
-📄 `Login.vue`
+Fichero `Login.vue`
 
 ```vue
 <script setup>
@@ -288,9 +287,7 @@ async function handleLogin() {
 </template>
 ```
 
----
-
-## 7. Expiración del Token (JWT)
+## Expiración del Token (JWT)
 
 Un JWT incluye un campo `exp` que indica la fecha de expiración.
 
@@ -306,10 +303,10 @@ No comprobar nada manualmente.
 ### Opción avanzada: comprobar expiración manualmente
 
 ```js
-import jwt_decode from 'jwt-decode'
+import { jwtDecode } from 'jwt-decode'
 
 function isTokenExpired(token) {
-  const decoded = jwt_decode(token)
+  const decoded = jwtDecode(token)
   return decoded.exp * 1000 < Date.now()
 }
 ```
@@ -320,9 +317,7 @@ Si está expirado:
 logout()
 ```
 
----
-
-## 8. Refresh Token
+## Refresh Token
 
 ### ¿Qué es un Refresh Token?
 
@@ -337,8 +332,6 @@ Cuando el access token expira:
 3. La petición original se repite automáticamente.
 4. El usuario no nota nada.
 
----
-
 ### Flujo completo
 
 ```
@@ -348,8 +341,6 @@ Si 401 → intentar refresh
 Si refresh OK → repetir petición
 Si refresh falla → logout
 ```
-
----
 
 ### Ejemplo básico de refresh en interceptor
 
@@ -380,6 +371,7 @@ api.interceptors.response.use(
 
       } catch (err) {
         authStore.logout()
+        const { default: router } = await import('@/router')
         router.push('/login')
       } finally {
         isRefreshing = false
@@ -391,9 +383,7 @@ api.interceptors.response.use(
 )
 ```
 
----
-
-## 9. Resumen Final
+## Resumen
 
 | Elemento | Función |
 |----------|----------|
@@ -403,17 +393,3 @@ api.interceptors.response.use(
 | Axios response interceptor | Detecta 401 |
 | Router guard | Protege rutas |
 | Refresh token | Renovación automática |
-
----
-
-## 10. Conclusión
-
-Una autenticación bien diseñada:
-
-- Centraliza la lógica en el store.
-- Usa interceptores para evitar repetición.
-- Protege rutas desde el router.
-- Gestiona correctamente la expiración.
-- Permite escalar mediante refresh tokens.
-
-Estructura limpia, profesional y mantenible.
