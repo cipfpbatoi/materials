@@ -26,7 +26,6 @@ Este material está basado en la [guía oficial de Vue](https://vuejs.org/guide/
 
 **¿Qué framework es mejor?**
 Depende de la aplicación a desarrollar y de los gustos del programador. Tenéis algunos enlaces al respecto:
-* [Comparativa VueJs](https://vuejs.org/v2/guide/comparison.html)
 * [Openwebminars: Vue vs React vs Angular](https://openwebinars.net/blog/vuejs-vs-react/)
 * [Carlos Azaustre: Vue vs Angular (vídeo)](https://www.youtube.com/watch?v=jTtab_rnvic)
 * ...
