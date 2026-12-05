@@ -76,7 +76,7 @@ const { x, y } = useMousePosition();
 
 <template>
   <div>
-    <p>Posición del ratón: ({{ x }}, {{ y }})</p>
+    <p>Posición del ratón: ({ { x }}, { { y }})</p>
   </div>
 </template>
 ```
@@ -135,9 +135,9 @@ const { data, error, loading, fetchData } = useFetch(`https://jsonplaceholder.ty
       <button @click="fetchData">Cargar datos</button>
     </div>
     <div v-if="loading">Cargando...</div>
-    <div v-else-if="error">Error: {{ error }}</div>
+    <div v-else-if="error">Error: { { error }}</div>
     <div v-else>
-      <pre>{{ data }}</pre>
+      <pre>{ { data }}</pre>
     </div>
   </div>
 </template>
@@ -230,7 +230,7 @@ const { count } = useClickCounter();
 
 <template>
   <div>
-    <p>Contador de clics: {{ count }}</p>
+    <p>Contador de clics: { { count }}</p>
   </div>
 </template>
 ```
@@ -281,7 +281,7 @@ const { count } = useClickCounter();
 
 <template>
   <div>
-    <p>Contador de clics: {{ count }}</p>
+    <p>Contador de clics: { { count }}</p>
   </div>
 </template>
 ```
