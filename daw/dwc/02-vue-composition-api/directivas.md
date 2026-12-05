@@ -45,7 +45,25 @@ Lo que enlazamos en una directiva o una interpolación puede ser una variable o 
 ## Condicionales: v-if
 Esta directiva permite renderizar o no un elemento HTML en función de una variable o expresión.
 
-<script async src="//jsfiddle.net/juansegura/84jq5jbg/4/embed/js,html,result/"></script>
+```vue
+<script setup>
+import { ref } from 'vue'
+
+const marcado = ref(true)
+</script>
+
+<template>
+  <input type="checkbox" v-model="marcado"> Marca y desmarca
+  <p v-if="marcado">
+    El checkbox está marcado
+  </p>
+  <p v-else>
+    El checkbox está desmarcado
+  </p>
+</template>
+```
+
+Puedes probarlo en la [Vue Playground](https://play.vuejs.org/#eNp1jzEOwjAMRa/ylQUYoDsKlRgYuUGWkrqiokmsxK1AiMNwFi5GWyiCgc35eu/buaot86prSa2hdLKxZkEiaTk3vnYcouCKSBVuqGJwmPXszHjjbfBJ4IpoizJgMzBziS0tjNfZqygfOC3kuCmE+hega8+tQC5MG6PskezpEM5GoVu6UFLTh+9Ko3LshxEXlJTGdGzgnq2rH3DIgV2DqRCU5HGfrhu1jPOPTk2iv9K07NvT2dcv1O0J1lxrrw==).
 
 El checkbox está enlazado a la variable _marcado_ (a la que al inicio le hemos dado el valor true, por eso aparece marcado por defecto) y los párrafos se muestran o no en función del valor de dicha variable.
 
