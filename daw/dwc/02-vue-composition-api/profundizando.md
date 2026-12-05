@@ -105,7 +105,7 @@ const fullName = computed({
 })
 ```
 
-Si hacemos `fullName = 'John Doe'` estaremos asignando los valores adecuados a las variables _name_ y _surname_.
+Si hacemos `fullName.value = 'John Doe'` estaremos asignando los valores adecuados a las variables _name_ y _surname_.
 
 ## Watchers
 Un _watcher_ es una función que oberva cuándo cambia el valor de una variable reactiva y se ejecuta en ese momento. A diferencia de una _computed_ que devuelve un valor cuando cambia una variable, el _watcher_ nos va a permitir realizar acciones cuando cambia su valor. Por ejemplo, queremos mostrar por consola el valor de un contador cada vez que cambie:
@@ -138,14 +138,18 @@ En sintaxis _Options API_:
   },
 ```
 
-Podemos poner un _watcher_ para cualquier variable reactiva, ya sea con _ref_ o con _reactive_. Si es un objeto o array reaccionará a cualquier cambio en el mismo:
+Podemos poner un _watcher_ para cualquier variable reactiva, ya sea con _ref_ o con _reactive_. Pero si es un _ref_ que contiene un objeto o un array, por defecto el _watcher_ sólo se ejecuta cuando se le asigna un objeto nuevo (`user.value = {...}`), no cuando cambia alguna de sus propiedades (`user.value.age++`). Si queremos que reaccione a cualquier cambio dentro del objeto debemos pasarle la opción `deep: true`:
 ```javascript
 import { ref, watch } from 'vue';
 const user = ref({ name: 'John', surname: 'Doe', age: 20 });
-watch(user, (newValue, oldValue) => {
-  console.log(`El usuario ha cambiado de ${JSON.stringify(oldValue)} a ${JSON.stringify(newValue)}`);
-});
+watch(user, (newValue) => {
+  console.log(`El usuario ha cambiado: ${JSON.stringify(newValue)}`);
+}, { deep: true });
 ```
+
+Fijaos que en este caso no usamos el valor antiguo: cuando lo que cambia es una propiedad del objeto, _newValue_ y _oldValue_ son el mismo objeto (ya modificado), así que no podemos comparar el valor antiguo y el nuevo.
+
+Un _watcher_ sobre una variable declarada con `reactive()` es siempre profundo, sin necesidad de indicarlo.
 
 Pero si quiero reaccionar al cambio de sólo una de sus propiedades debo cambiar la sintaxis. Por ejemplo quiero reaccionar sólo a la edad 
 
@@ -200,7 +204,7 @@ En sintaxis _Options API_ no hay que declarar la variable sino que está accesib
 <script>
 export default {
   mounted() {
-    this.$refs.myInput.focus()
+    this.$refs['my-input'].focus()
   }
 }
 </script>
@@ -216,20 +220,24 @@ Si modificamos una variable reactiva el cambio se refleja automáticamente en el
 Si accedemos al DOM antes de que se produzca este evento el valor aún será el antiguo. Para obtener el nuevo valor tras producirse el cambio ejecutamos _nextTick()_ para esperar a que se actualice el DOM:
 ```vue
 <template>
-  <p>Contador: { { count }}</p>
+  <p ref="parrafo">{ { count }}</p>
   <button @click="increment">Incrementa</button>
 </template>
 
 <script setup>
-import { ref, nextTick } from 'vue';
+import { ref, useTemplateRef, nextTick } from 'vue';
 const count = ref(0);
-function increment() {
+const parrafo = useTemplateRef('parrafo');
+
+async function increment() {
   count.value++
-  console.log('Contador en el DOM: ' + count.value)
-  // Devolverá el valor sin actualizar aún
+  console.log('Variable: ' + count.value)
+  // Mostrará el valor nuevo
+  console.log('Contador en el DOM: ' + parrafo.value.textContent)
+  // Mostrará el valor anterior porque el DOM aún no se ha actualizado
   await nextTick()
-  console.log('Contador en el DOM tras nextTick: ' + count.value)
-  // Devolverá el valor actualizado
+  console.log('Contador en el DOM tras nextTick: ' + parrafo.value.textContent)
+  // Mostrará el valor nuevo
 }
 </script>
 ```
@@ -269,14 +277,10 @@ Para mejorar la legibilidad del HTML podemos poner el objeto de las clases en el
 ```
 
 ```javascript
-data() {
-  return {
-    classObject: {
-      active: true,
-      'text-danger': false
-    }
-  }
-}
+const classObject = ref({
+  active: true,
+  'text-danger': false
+})
 ```
 
 ### Sintaxis de array
@@ -286,12 +290,8 @@ Podemos indicar las clases en forma de array de variables que contienen la clase
 ```
 
 ```javascript
-data() {
-  return {
-    activeClass: 'active',
-    errorClass: 'text-danger'
-  }
-}
+const activeClass = ref('active')
+const errorClass = ref('text-danger')
 ```
 
 En este caso el \<DIV> tendrá las clases `active` y `text-danger`. 
@@ -324,12 +324,8 @@ Aunque no es lo recomendable, podemos asignar directamente estilos CSS igual que
 ```
 
 ```javascript
-data() {
-  return {
-    activeColor: 'red',
-    fontSize: 30'
-  }
-}
+const activeColor = ref('red')
+const fontSize = ref(30)
 ```
 
 ## Ciclo de vida del componente
@@ -451,7 +447,7 @@ Si se trata de imágenes estáticas lo más sencillo es ponerlas dentro de la ca
 
 También podemos poner las imágenes en la carpeta `assets`, pero antes de usarlas deberemos imnportarlas. Ejemplo:
 ```html
-<script>
+<script setup>
   import imgUrl from './assets/img/elPatitoFeo.jpeg'
   ...
 </script>
@@ -500,7 +496,12 @@ function getImageUrl(name) {
 </template>
 ```
 
-Esto permitiría mostrar también imágenes obtenidas de una API.
+Esto sirve para imágenes que están en nuestro proyecto pero cuyo nombre no sabemos hasta que se ejecuta la aplicación (por ejemplo si en la base de datos sólo guardamos el nombre del fichero).
+
+Las imágenes que nos devuelve una API normalmente vienen como una URL completa, y en ese caso no hay que importar nada: basta con enlazar la URL con `:src`:
+```html
+<img :src="producto.imagen" :alt="producto.nombre">
+```
 
 ## Transiciones
 Vue permite animar la entrada y salida de un elemento del DOM (por ejemplo al mostrarlo u ocultarlo con _v-if_ o _v-show_) envolviéndolo en el componente **`<Transition>`**. Vue añade al elemento distintas clases CSS en cada momento de la transición (_v-enter-from_, _v-enter-active_, _v-leave-to_, ...) y nosotros sólo tenemos que poner el código CSS correspondiente:
@@ -550,7 +551,7 @@ VITE_API=https://localhost/api
 Si el nombre de la variable comienza por `VITE_` será accesible desde el código a través de `import.meta.env.nombreVariable`:
 ```javascript
 // <script> de componente
-console.log(process.env.VITE_API);
+console.log(import.meta.env.VITE_API);
 ```
 
 Podemos saber en qué entorno se está ejecutando la aplicación consultando el valor de la variable `import.meta.env.MODE`.
