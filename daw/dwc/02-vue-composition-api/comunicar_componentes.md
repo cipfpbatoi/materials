@@ -96,14 +96,14 @@ defineProps({
   },
   products: {
     type: Object,
-    default(): { 
+    default() { 
       return {id:0, units: 0} 
     }  // Si es un objeto o array _default_ debe ser una función que devuelva el valor
   },
   nifGestor: {
     type: String,
     required: true,
-    validator(value): {
+    validator(value) {
       return /^[0-9]{8}[A-Z]$/.test(value)   // Si devuelve *true* será válido
     }
   }
@@ -178,7 +178,7 @@ const cadenaFormateada = computed(() => {
 **OJO**: Si el parámetro es un objeto o un array éste se pasa por referencia por lo que si lo cambiamos en el componente hijo **sí** se cambiará en el padre, cosa que debemos evitar.
 
 ### Pasar otros atributos de padre a hijo
-Además de los parámetros, que se reciben en _props_, el componente padre puede poner cualquier otro atributo en la etiqueta del hijo, quien lo recibirá y se aplicará a su elemento raíz. A esos atributos se puede acceder a través de `$attr`. Por ejemplo:
+Además de los parámetros, que se reciben en _props_, el componente padre puede poner cualquier otro atributo en la etiqueta del hijo, quien lo recibirá y se aplicará a su elemento raíz. A esos atributos se puede acceder en el _template_ a través de `$attrs` y en el `<script setup>` con la función `useAttrs()`. Por ejemplo:
 ```html
 <!-- componente padre -->
 <date-picker id="now" data-status="activated" class="fecha"></date-picker>
@@ -193,9 +193,11 @@ Además de los parámetros, que se reciben en _props_, el componente padre puede
 </template>
 
 <script setup>
+  import { useAttrs } from 'vue'
   ...
+  const attrs = useAttrs()
   const showAttributes = () => {
-    console.log('Id: ' + $attrs.id + ', Data: ' + $attrs['data-status'])
+    console.log('Id: ' + attrs.id + ', Data: ' + attrs['data-status'])
   }
   ...
 </script>
@@ -210,13 +212,13 @@ El subcomponente se renderizará como:
 
 y al ejecutar el método _showAttributes_ mostrará en la consola `Id: now, Data: activated`.
 
-También podemos hacer que esos atributos no se apliquen al elemento raíz del subcomponente sino a alguno interno (habitual si le pasamos escuchadores de eventos). En ese caso podemos deshabilitar la herencia de parámetros definiendo el atributo del componente `inheritAttrs` a _false_ y aplicándolos nosotros manualmente:
+También podemos hacer que esos atributos no se apliquen al elemento raíz del subcomponente sino a alguno interno (habitual si le pasamos escuchadores de eventos). En ese caso podemos deshabilitar la herencia de atributos poniendo la opción del componente `inheritAttrs` a _false_ con la macro `defineOptions` y aplicándolos nosotros manualmente:
 ```html
 <!-- componente padre -->
 <date-picker id="now" data-status="activated" @input="dataChanged"></date-picker>
 ```
 
-```javascript
+```vue
 // Componente hijo date-picker.vue
 <template>
     <div class="date-picker">
@@ -224,9 +226,10 @@ También podemos hacer que esos atributos no se apliquen al elemento raíz del s
     </div>
 </template>
 
-<script>
-  ...
-  inheritAttrs: false,
+<script setup>
+  defineOptions({
+    inheritAttrs: false
+  })
   ...
 </script>
 ```
@@ -234,11 +237,11 @@ También podemos hacer que esos atributos no se apliquen al elemento raíz del s
 En este caso se renderizará como:
 ```html
 <div class="date-picker">
-  <input type="datetime" class="fecha" id="now" data-status="activated" @input="dataChanged" />
+  <input type="datetime" id="now" data-status="activated" />
 </div>
 ```
 
-El componente padre está escuchando el evento _input_ sobre el \<INPUT> del componente hijo.
+El escuchador `@input` no aparece en el HTML porque Vue no lo pone como atributo sino que lo registra como un _listener_ del \<INPUT>, así que el componente padre está escuchando el evento _input_ sobre el \<INPUT> del componente hijo.
 
 Y si el componente hijo tiene varios elementos raíz también deberemos _bindear_ los _attrs_ a uno de ellos como acabamos de ver.
 
@@ -309,11 +312,13 @@ emits: ['nombreEvento'],
 ...
 ```
 
-**Ejemplo**: continuando con la aplicación de tareas que dividimos en componentes, en el componente **_todo-item_** en lugar de hacer un alert emitiremos un evento al padre:
+**Ejemplo**: continuando con la aplicación de tareas que dividimos en componentes, el componente **_todo-item_** no puede borrar la tarea porque el array de tareas está en el padre, así que al pulsar el botón de borrar emitirá un evento al padre:
 ```javascript
-delTodo() {
+const emit = defineEmits(['delItem'])
+
+const delTodo = () => {
   emit('delItem')
-},
+}
 ``` 
 
 y en el componente **_todo-list_** lo escuchamos y llamamos al método que borre el item:
@@ -346,7 +351,7 @@ const delTodo = (index) => {
 Como hemos dicho, los eventos que emite un componente pueden (y se recomienda) definirse con _defineEmits_. Y al igual que con las _props_ es posible definirlos usando sintaxis de objeto para validar los parámetros que se emiten. Para ello el evento se asigna a una función que recibe como parámetro los parámetros del evento y devuelve _true_ si es válido o _false_ si no lo es:
 ```vue
 <script setup>
-const emits = defineEmits({
+const emit = defineEmits({
   // No validation
   click: null,
   // Validate submit event
@@ -406,9 +411,10 @@ export const store = reactive({
 
 Fijaos que se declara el objeto _store_ como una constante porque NO puedo cambiar su valor para que pueda ser usado por todos los componentes, pero sí el de sus propiedades.
 
-En cada componente que necesite acceder a datos del _store_ lo importamos y definimos dentro de _computed_ las variables a las que queramos acceder. No lo hacemos en _data_ porque allí declaro las variables locales del componente y estas está en el _store_.:
+En cada componente que necesite acceder a datos del _store_ lo importamos y definimos con _computed_ las variables a las que queramos acceder. No las declaramos con _ref_ porque así crearíamos una copia local que no se actualizaría al cambiar el _store_:
 ```vue
 <script setup>
+import { computed } from 'vue'
 import { store } from '../store/'
 
 const message = computed(() => store.message)
