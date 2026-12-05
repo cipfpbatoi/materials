@@ -591,9 +591,9 @@ Podemos ver la aplicación con sintaxis _Composition API_ funcionando en la [Vue
    ></iframe>
 
 ## Pinia
-Hemos visto que con un _store pattern_ se simplifica mucho la gestión de los datos de aplicación y al centralizar los métodos que modifican los datos tengo control sobre los cambios producidos. Sin embargo en un componente puedo seguir escribiendo código que manipule los datos del almacén directamente, sin usar los métodos del almacén. _Pinia_ básicamente es un _store pattern_ donde parte del trabajo de definirlo ya está hecho y que me obliga a usarlo para mainular los datos de aplicación (con él no puedo cambiarlos directamente desde un componente). Además se integra perfectamente con las _DevTools_ por lo que es muy sencillo seguir los cambios producidos.
+Hemos visto que con un _store pattern_ se simplifica mucho la gestión de los datos de aplicación y al centralizar los métodos que modifican los datos tengo control sobre los cambios producidos. Sin embargo en un componente puedo seguir escribiendo código que manipule los datos del almacén directamente, sin usar los métodos del almacén. _Pinia_ básicamente es un _store pattern_ donde parte del trabajo de definirlo ya está hecho. Técnicamente sí podemos cambiar los datos del almacén directamente desde un componente (`store.dato = ...` funciona), pero por convención se cambian siempre mediante las acciones del almacén. Además se integra perfectamente con las _DevTools_, en las que podemos ver cada cambio producido en el estado, por lo que es muy sencillo seguirlos.
 
-Se trata de una librería para gestionar los estados en una aplicación Vue. Ofrece un almacenamiento centralizado para todos los componentes con unas reglas para asegurar que un estado sólo cambia de determinada manera. Es el método a utilizar en aplicaciones medias y grandes y le dedicaremos todo un tema más adelante. En Vue2 y anteriores la librería que se usaba es _Vuex_.
+Se trata de una librería para gestionar los estados en una aplicación Vue. Ofrece un almacenamiento centralizado para todos los componentes y hace que los cambios en el estado sean rastreables. Es el método a utilizar en aplicaciones medias y grandes y le dedicaremos todo un tema más adelante. En Vue2 y anteriores la librería que se usaba es _Vuex_.
 
 Lo veremos en detalle en la [unidad dedicada a esta librería](./pinia.md).
 

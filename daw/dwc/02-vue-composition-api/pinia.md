@@ -47,7 +47,7 @@ Esto es lo que se llama **_one-way data flow_**.
 
 El problema lo tenemos cuando un componente necesita acceder a datos (_state_) de otro componente. 
 
-En Vue la comunicación entre componentes padre-hijo se hace hacia abajo mediante `props` y hacia arriba emitiendo eventos (`emit`). Y vimos que si distintos componentes que no son padre-hijo tenían que compartir un mismo estado (acceder a los mismos datos) surgían problemas e intentamos solucionarlos con el patrón _store pattern_. Esto puede servir para pequeñas aplicaciones pero cuando crecen se hace difícil seguir los cambios. Para esos casos debemos usar _Pinia_, que proporciona un almacén de datos centralizado para todos los componentes de la aplicación y asegura que los datos sólo puedan cambiarse de forma controlada.
+En Vue la comunicación entre componentes padre-hijo se hace hacia abajo mediante `props` y hacia arriba emitiendo eventos (`emit`). Y vimos que si distintos componentes que no son padre-hijo tenían que compartir un mismo estado (acceder a los mismos datos) surgían problemas e intentamos solucionarlos con el patrón _store pattern_. Esto puede servir para pequeñas aplicaciones pero cuando crecen se hace difícil seguir los cambios. Para esos casos debemos usar _Pinia_, que proporciona un almacén de datos centralizado para todos los componentes de la aplicación y hace que los cambios en esos datos sean rastreables desde las _DevTools_. Aunque un componente puede modificar directamente los datos del almacén, por convención se cambian mediante sus acciones, de forma que todo el código que modifica el estado esté en un único sitio.
 
 El uso de _Pinia_ es imprescindible en aplicaciones de tamaño medio o grande pero incluso para aplicaciones pequeñas nos ofrece ventajas frente a un _store pattern_ hecho por nosotros como soporte para las _DevTools_ y para _Server Side Rendering_ o uso de Typescript. 
 
@@ -71,9 +71,9 @@ createApp(App).use(createPinia()).use(router).mount('#app')
 Si queremos usar _Pinia_ en un proyecto existente donde no la seleccionamos al crear el proyecto deberemos instalar la librería como dependencia de producción y modificar el fichero `main.js` para que pueda usarse, como hemos visto arriba. Luego crearemos la carpeta `/src/stores/` y en ella los almacenes que queramos usar. 
 
 ## Crear un store
-Ahora hay que crear el fichero del store. Podemos tener todos los datos en un único fichero o, si son muchos, hacer ficheros diferentes. Por ejemplo para la aplicación de 'ToDo' podemos crear su store en **/src/stores/toDo.js**. 
+Ahora hay que crear el fichero del store. Podemos tener todos los datos en un único fichero o, si son muchos, hacer ficheros diferentes. Por ejemplo para el contador que vamos a usar de ejemplo crearemos su store en **/src/stores/counter.js**. 
 
-Al crear un almacén pondremos en él todas las variables que vaya a usar más de un componente y los métodos para acceder a ellas y modificarlas. Por ejemplo, para compartir un contador haríamos:
+Al crear un almacén pondremos en él todas las variables que vaya a usar más de un componente y los métodos para acceder a ellas y modificarlas. Por ejemplo, para compartir el contador haríamos:
 
 ```javascript
 import { ref, computed } from 'vue'
@@ -120,7 +120,7 @@ También puede importar otros _stores_ si necesita acceder a sus datos.
 Para usar el almacén en un componente debemos importarlo y crear una instancia del mismo. Esto se hace llamando a la función que hemos exportado al definir el almacén (en este caso `useCounterStore()`). Con eso ya podemos usar el almacén como si fuera local al componente. Por ejemplo, en un componente _Counter.vue_ haríamos:
 ```javascript
 <script setup>
-import { useCounterStore } from '../stores/counterStore.js'
+import { useCounterStore } from '../stores/counter.js'
 
 const counterStore = useCounterStore()
 </script>
@@ -138,7 +138,7 @@ const counterStore = useCounterStore()
 Si no queremos acceder a todo el almacén sino sólo a algunas variables podemos usar la desestructuración pero no directamente (se perdería la reactividad) sino con `storeToRefs()`:
 ```javascript
 <script setup>
-import { useCounterStore } from '../stores/counterStore.js'
+import { useCounterStore } from '../stores/counter.js'
 import { storeToRefs } from 'pinia'
 
 const counterStore = useCounterStore()
@@ -195,7 +195,7 @@ Cada componente que necesite acceder al almacén de datos lo importa y:
 En los _helpers_ `mapState` y `mapActions` indicaremos las variables y métodos del _store_ que queremos usar en este componente. Su sintaxis, como pasaba con los _props_, puede ser en forma de array o en forma de objeto (si queremos personalizar el nombre de la variable o método):
 ```javascript
 //MyComponent.vue
-import { useCounterStore } from '../stores/conterStore';
+import { useCounterStore } from '../stores/counter.js';
 import { mapState, mapActions } from 'pinia';
 
 export default {
@@ -217,6 +217,8 @@ computed: {
   ...mapState(useCounterStore, {
     countInStore: 'count',
   }),
+},
+methods: {
   ...mapActions(useCounterStore, {
     up: 'increment',
     down: 'decrement',
@@ -339,10 +341,19 @@ try {
 **NOTA**: si quien llama a una acción no necesita saber cuándo termina la acción ni su resultado no es necesario llamarla con `await`.
 
 ## state en formularios
-Aunque no es lo habitual, si queremos usar un formulario para modificar un _state_ del _store_ no podemos asociarlo al input con la directiva **v-model** porque cuando el usuario cambie el valor del input estaría escribiendo directamente sobre un _state_, lo que debe hacerse por medio de una acción.
+Si queremos usar un formulario para modificar un _state_ del _store_ podemos asociarlo al input con la directiva **v-model** (`v-model="counterStore.count"`) y funcionará, pero entonces el input estaría escribiendo directamente sobre el _state_ y nos saltaríamos la convención de cambiarlo mediante acciones.
 
-Tenemos 2 soluciones al problema:
-- podemos no usar el v-model sino descomponerlo en un _:value_ y un _@input_ como vimos al hablar de poner un input en un subcomponente
-- podemos ponerle al computed de ese state un setter y un getter como vimos en el capítulo de [Profundizando en Vue](./profundizando.md)
+Tenemos varias soluciones:
+- lo más habitual en un formulario es trabajar sobre una **copia local** de los datos: el _v-model_ modifica la copia y al enviar el formulario llamamos a la acción del _store_ que guarda los cambios. Así además el usuario puede cancelar sin haber modificado nada en el _store_:
+```javascript
+const counterStore = useCounterStore()
+const count = ref(counterStore.count)   // copia local que modifica el v-model
+
+const save = () => {
+  counterStore.setCount(count.value)    // acción del store (habría que añadirla) que cambia el state
+}
+```
+- si queremos que cada cambio en el input se guarde en el _store_ al momento, podemos no usar el v-model sino descomponerlo en un _:value_ y un _@input_ que llame a la acción
+- o podemos usar un _computed_ con un _getter_ que devuelva el _state_ y un _setter_ que llame a la acción, como vimos en el capítulo de [Profundizando en Vue](./profundizando.md#computed), y ponerle a él el _v-model_
 
 Podéis obtener más información sobre _Pinia_ en la [documentación oficial](https://pinia.vuejs.org/).
