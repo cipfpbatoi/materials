@@ -503,7 +503,29 @@ function getImageUrl(name) {
 Esto permitiría mostrar también imágenes obtenidas de una API.
 
 ## Transiciones
-Vue permite controlar transiciones en nuestra aplicación poniendo el código CSS correspondiente y añadiéndole al elemento el atributo _transition_. Podemos encontrar más información en la [documentación oficial de Vue](https://vuejs.org/guide/built-ins/transition.html).
+Vue permite animar la entrada y salida de un elemento del DOM (por ejemplo al mostrarlo u ocultarlo con _v-if_ o _v-show_) envolviéndolo en el componente **`<Transition>`**. Vue añade al elemento distintas clases CSS en cada momento de la transición (_v-enter-from_, _v-enter-active_, _v-leave-to_, ...) y nosotros sólo tenemos que poner el código CSS correspondiente:
+```vue
+<template>
+  <button @click="show = !show">Mostrar/ocultar</button>
+  <Transition>
+    <p v-if="show">Hola</p>
+  </Transition>
+</template>
+
+<style>
+.v-enter-active,
+.v-leave-active {
+  transition: opacity 0.5s ease;
+}
+
+.v-enter-from,
+.v-leave-to {
+  opacity: 0;
+}
+</style>
+```
+
+Para animar los elementos de una lista generada con _v-for_ tenemos el componente **`<TransitionGroup>`**. Podemos encontrar más información en la [documentación oficial de Vue](https://vuejs.org/guide/built-ins/transition.html).
 
 ## Entornos
 En Vue tenemos normalmente 3 entornos o _modos_, el de **development**, el de **test** y el de **production**. Las variables de entorno las guardaremos en uno de los siguientes ficheros:
@@ -534,60 +556,85 @@ console.log(process.env.VUE_APP_API);
 ```
 
 ## Guards del router
-Son _hooks_ que podemos controlar en distintos momentos, algunos desde el componente y otros desde el _router_. Podemos ponerlos para todas las rutas, para una ruta en concreto o en el componente.
+Son _hooks_ que podemos controlar en distintos momentos de la navegación, algunos desde el componente y otros desde el _router_. Podemos ponerlos para todas las rutas, para una ruta en concreto o en el componente.
 
-La mayoría reciben 3 parámetros:
+La mayoría reciben 2 parámetros:
 - **to**: ruta a la que se va a saltar
 - **from**: ruta de la que se viene
-- **next**: función para que continue la carga del router. Siempre tras ejecutar el código que deseemos pondremos `netx()`.
+
+Lo que devuelva la función decide qué pasa con la navegación:
+- si no devuelve nada (o devuelve _true_) la navegación continúa
+- si devuelve **false** se cancela la navegación y nos quedamos en la ruta actual
+- si devuelve una **ruta** (un _string_ como `'/login'` o un objeto como `{ name: 'login' }`) se redirige a esa ruta
+
+NOTA: en versiones anteriores de _vue-router_ los _guards_ recibían un tercer parámetro, **next**, una función a la que había que llamar siempre para que continuara la navegación. Todavía se puede usar pero es más fácil equivocarse (si en algún caso no se llama la navegación se queda colgada) así que es mejor devolver un valor.
 
 En el router tenemos estos _guards_:
-- **router.beforeEach(to, from, next)**: se ejecuta de manera global antes de que vaya a cambiarse la ruta. (Es como el portero de un edificio)
-- **router.afterEach(to, from)**: se ejecuta una vez cambiada la ruta específica (por eso no tiene next, porque ya ha acabado)
-- **ruta.beforeEnter(to, from, next)**: se pone como propiedad de una ruta específica y se ejecuta antes de entrar a ella. (Es como el portero de una sóla puerta)
+- **router.beforeEach(to, from)**: se ejecuta de manera global antes de que vaya a cambiarse la ruta. (Es como el portero de un edificio)
+- **router.afterEach(to, from)**: se ejecuta una vez cambiada la ruta (por eso lo que devuelva no afecta a la navegación, porque ya ha acabado)
+- **beforeEnter(to, from)**: se pone como propiedad de una ruta específica y se ejecuta antes de entrar a ella. (Es como el portero de una sóla puerta)
 
-Para aplicarlos en nuestro router lo asignamos a una variable que exportamos:
+Para aplicarlos en nuestro router lo hacemos al crearlo en el fichero _router/index.js_:
 ```javascript
-let router = new Router({
+import { createRouter, createWebHistory } from 'vue-router'
+import HomeView from '../views/HomeView.vue'
+
+const router = createRouter({
+  history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
       path: '/',
-      component: 'MyComponent',
-      beforeEnter(to, from, next) {
-        console.log('Vengo de ' + from + ' y voy a ' + to);
-        next();
+      component: HomeView,
+      beforeEnter: (to, from) => {
+        console.log('Vengo de ' + from.fullPath + ' y voy a ' + to.fullPath)
       },
-...
+    },
+    ...
+  ]
 })
 
-router.beforeEach(to, from, next) {
-  console.log('Vengo de ' + from + ' y voy a ' + to);
-  next();
-}
+router.beforeEach((to, from) => {
+  console.log('Vengo de ' + from.fullPath + ' y voy a ' + to.fullPath)
+})
 
 export default router
 ```
-beforeEnter se sule utilizar para proteger rutas específicas, por ejemplo:
 
+_beforeEnter_ se suele utilizar para proteger rutas específicas, por ejemplo:
 ```javascript
-beforeEnter: (to, from, next) => {
-  if (!isAdmin()) next('/login')
-  else next()
+beforeEnter: (to, from) => {
+  if (!isAdmin()) return '/login'
 }
 ```
-Un ejemplo típico de uso de beforeEach es Autenticación global o Control de roles:
 
+Un ejemplo típico de uso de _beforeEach_ es la autenticación global o el control de roles:
 ```javascript
-router.beforeEach((to, from, next) => {
+router.beforeEach((to, from) => {
   if (to.meta.requiresAuth && !auth.isAuthenticated) {
-    next('/login')
-  } else {
-    next()
+    return '/login'
   }
 })
 ```
 
-En un componente también puedo definir los _hooks_:
-- **beforeRouteEnter(to, from, next)**
-- **beforeRouteUpdate(to, from, next)**
-- **beforeRouteLeave(to, from, next)**
+En un componente con `<script setup>` también podemos definir _guards_ con estas funciones de _vue-router_:
+- **onBeforeRouteUpdate((to, from) => {...})**: se ejecuta cuando cambia la ruta pero se sigue mostrando el mismo componente, por ejemplo al pasar de _/user/1_ a _/user/2_
+- **onBeforeRouteLeave((to, from) => {...})**: se ejecuta antes de salir de la ruta del componente. Se usa por ejemplo para avisar al usuario si tiene cambios sin guardar:
+
+```vue
+<script setup>
+import { ref } from 'vue'
+import { onBeforeRouteLeave } from 'vue-router'
+
+const hayCambios = ref(false)
+
+onBeforeRouteLeave((to, from) => {
+  if (hayCambios.value && !confirm('Hay cambios sin guardar. ¿Quieres salir?')) {
+    return false
+  }
+})
+</script>
+```
+
+Existe también un _guard_ **beforeRouteEnter** que se ejecuta antes de crear el componente, pero no tiene equivalente en la _Composition API_ (normalmente lo que haríamos en él lo podemos hacer en el _beforeEnter_ de la ruta).
+
+Podemos encontrar más información en la [documentación de vue-router](https://router.vuejs.org/guide/advanced/navigation-guards.html).
