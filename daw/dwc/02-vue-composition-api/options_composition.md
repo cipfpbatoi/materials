@@ -171,7 +171,7 @@ const cambiarNombre = (nuevoNombre) => {
 ```
 
 En este caso, `persona` es un objeto reactivo. Al llamar a `cambiarNombre`, se modifica la propiedad `nombre`, y la vista se actualiza automáticamente para reflejar el nuevo nombre.
-Es importante tener en cuenta que, para que Vue pueda detectar los cambios en arrays y objetos, se deben utilizar los métodos proporcionados por Vue (como `push`, `splice`, etc. para arrays) o modificar las propiedades directamente en el caso de objetos reactivos.
+En Vue 3 la reactividad detecta cualquier cambio en un array u objeto declarado con `ref()`: tanto si usamos los métodos de los arrays de Javascript (como `push`, `splice`, etc.) como si asignamos un elemento por su índice (`lista.value[0] = 'nuevo'`) o modificamos o añadimos una propiedad de un objeto.
 
 ### reactive()
 Si la variable que queremos que sea reactiva es un objeto o un array podemos usar `reactive()` en lugar de `ref()` para declararla y en ese caso no es necesario usar `.value` para acceder a sus propiedades o elementos, ya que Vue hace un _unwrap_ automático de los mismos:
@@ -203,7 +203,7 @@ Sin embargo `reactive()` tiene algunas limitaciones que podemos ver en la [docum
 ## Comunicación entre componentes y reactividad
 Como veremos en el siguiente tema, cuando se trabaja con componentes en Vue la reactividad también se extiende a la comunicación entre componentes. Los componentes pueden pasar datos entre sí utilizando props y eventos, y Vue garantiza que cualquier cambio en los datos reactivos se refleje en todos los componentes afectados.
 
-Por ejemplo, si un componente padre pasa un objeto reactivo como prop a un componente hijo, cualquier cambio en ese objeto dentro del componente hijo se reflejará automáticamente en el componente padre y viceversa.
+Por ejemplo, si un componente padre pasa una variable reactiva como prop a un componente hijo, cualquier cambio que haga el padre en ella se reflejará automáticamente en el hijo. Pero el hijo **nunca debe cambiar el valor de una prop**: si necesita cambiarlo debe emitir un evento para que lo haga el padre, que es el dueño del dato. Si la prop es un objeto o un array Vue no impide que el hijo modifique sus propiedades (y el cambio se vería también en el padre), pero no debemos hacerlo porque se pierde el control de quién cambia los datos. Lo veremos en el apartado [Nunca cambiar el valor de una prop](./comunicar_componentes.md#nunca-cambiar-el-valor-de-una-prop).
 
 Además, Vue proporciona un sistema de gestión de estado, como Pinia, que permite compartir datos reactivos entre múltiples componentes de manera más estructurada y escalable.
 
