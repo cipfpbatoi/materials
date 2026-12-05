@@ -283,7 +283,7 @@ async function handleLogin() {
     <input v-model="email" placeholder="Email" />
     <input v-model="password" type="password" placeholder="Password" />
     <button>Login</button>
-    <p v-if="error">{{ error }}</p>
+    <p v-if="error">{ { error }}</p>
   </form>
 </template>
 ```
