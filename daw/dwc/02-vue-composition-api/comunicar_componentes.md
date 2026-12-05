@@ -709,15 +709,19 @@ La directiva `v-slot` tiene una abreviatura que es `#` de forma que podríamos h
 
 Podría no ponerse el _template #default_ y funcionaría igual: lo que está dentro de un _template_ con _v-slot_ irá al _slot_ del componente con ese nombre. El resto del innerHTML irá al _slot_ por defecto (el que no tiene nombre).
 
-La directiva _v-slot_ podemos ponérsela a cualquier etiqueta (no tiene que ser \<template>):
+La directiva _v-slot_ (o `#`) sólo se puede poner en una etiqueta \<template> o en la propia etiqueta del componente (esto último sólo cuando usamos únicamente el _slot_ por defecto, como en el siguiente apartado). No se puede poner en otras etiquetas como un \<h1> o un \<p>. Usando la abreviatura el ejemplo anterior quedaría:
 ```html
 <base-layout>
-  <h1 v-slot="header">Here might be a page title</h1>
+  <template #header>
+    <h1>Here might be a page title</h1>
+  </template>
 
   <p>A paragraph for the main content.</p>
   <p>And another one.</p>
 
-  <p slot="footer">Here's some contact info</p>
+  <template #footer>
+    <p>Here's some contact info</p>
+  </template>
 </base-layout>
 ```
 
@@ -733,7 +737,7 @@ El componente hijo puede hacer accesibles sus variables al padre declarándolas 
 
 ```html
 <!-- ParentComponent -->
-<child-component v-slot={ text, count }>
+<child-component v-slot="{ text, count }">
    { { text }}: { { count }}
 </child-component>
 ```
