@@ -505,6 +505,12 @@ Esto permitiría mostrar también imágenes obtenidas de una API.
 ## Transiciones
 Vue permite animar la entrada y salida de un elemento del DOM (por ejemplo al mostrarlo u ocultarlo con _v-if_ o _v-show_) envolviéndolo en el componente **`<Transition>`**. Vue añade al elemento distintas clases CSS en cada momento de la transición (_v-enter-from_, _v-enter-active_, _v-leave-to_, ...) y nosotros sólo tenemos que poner el código CSS correspondiente:
 ```vue
+<script setup>
+import { ref } from 'vue'
+
+const show = ref(true)
+</script>
+
 <template>
   <button @click="show = !show">Mostrar/ocultar</button>
   <Transition>
