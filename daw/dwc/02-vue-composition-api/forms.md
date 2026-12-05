@@ -751,9 +751,21 @@ Para solucionar este problema tenemos 2 opciones: imitar nosotros en el subcompo
 ## v-model en subcomponente input
 Como los cambios en el subcomponente no se transmiten al componente padre hay que emitir un evento desde el subcomponente que escuche el padre y que proceda a hacer el cambio en la variable.
 
-La solución es imitar lo que hace un _v-model_ que en realidad está formado por:
-* un _v-bind_ para mostrar el valor inicial en el input
-* un _v-on:input que se encarga de avisar para que se modifique la variable al cambiar el valor del _input_
+Un _v-model_ puesto sobre un componente en realidad está formado por:
+* un _v-bind_ de una prop llamada **modelValue**, que le pasa al subcomponente el valor de la variable
+* un _v-on_ del evento **update:modelValue**, que el subcomponente emite con el nuevo valor para que el padre modifique la variable
+
+Es decir, que esto:
+```html
+<form-input v-model="campo"></form-input>
+```
+
+equivale a:
+```html
+<form-input :modelValue="campo" @update:modelValue="newValue => campo = newValue"></form-input>
+```
+
+Podríamos declarar nosotros la prop y el evento en el subcomponente, pero desde Vue 3.4 tenemos la macro **`defineModel()`** que lo hace por nosotros: devuelve un _ref_ que contiene el valor de la prop _modelValue_ y que, al cambiarlo, emite el evento _update:modelValue_ al padre. Así en el subcomponente sólo tenemos que poner un _v-model_ en el \<input> enlazado a ese _ref_.
 
 Así que lo que haremos es:
 * en el componente del formulario ponemos un _v-model_ que se encargue de actualizar la variable
@@ -761,24 +773,16 @@ Así que lo que haremos es:
 ```html
 <form-input v-model="campo"></form-input> 
 ```
-* en el subcomponente del inpit ponemos 
-  * un _v-bind_ que muestre el valor inicial
-  * un _v-on:input_ que emita un evento _input_ al padre pasándole el valor actual 
+* en el subcomponente del input obtenemos el modelo con `defineModel()` y lo enlazamos con _v-model_ al \<input>
 
-```html
+```vue
+<script setup>
+const model = defineModel()
+</script>
+
 <template>
-  <div class="control-group">
-    <!-- id -->
-    <label class="control-label" :for="nombre">{ { titulo }}</label>
-    <div class="controls">
-      <input :value="value" @input="$emit('input', $event.target.value)" type="text" :id="nombre" :name="nombre" placeholder="Escribe el nombre" class="form-control">
-    </div>
-  </div>	
+  <input v-model="model" type="text">
 </template>
-```
-
-```javascript
-props: ['value'],
 ```
 
 ### Ejemplo
@@ -797,27 +801,22 @@ props: ['value'],
 
 **Subcomponente: form-input**
 ```vue
+<script setup>
+const model = defineModel()
+defineProps(['titulo', 'nombre'])
+</script>
+
 <template>
   <div class="control-group">
     <label class="control-label" :for="nombre">{ { titulo }}</label>
     <div class="controls">
-      <input :value="value" @input="updateValue($event.target.value)" type="text" :id="nombre" :name="nombre" placeholder="" class="form-control">
+      <input v-model="model" type="text" :id="nombre" :name="nombre" placeholder="" class="form-control">
     </div>
   </div>	
 </template>
-
-<script>
-export default {
-  name: 'user-form-input',
-  props: ['value', 'titulo', 'nombre'],
-  methods: {
-    updateValue(value) {
-	this.$emit('input', value)
-    }
-  }
-}
-</script>
 ```
+
+Podemos encontrar más información, como tener varios _v-model_ en un mismo componente, en la [documentación de Vue](https://vuejs.org/guide/components/v-model.html).
 
 ### Validación con Vee Validate
 Esto mismo podemos hacer si estamos usando _VeeValidate_ para validar nuestro formulario. Tenemos toda la información en la [documentación oficial](https://vee-validate.logaretm.com/v3/advanced/refactoring-forms.html).
@@ -866,15 +865,7 @@ Esto podemos usarlo en los formularios de forma que el \<input> con el v-model l
     </div>	
 </template>
 
-<script>
-export default {
-  name: 'user-form-input',
-  props: ['value', 'titulo', 'nombre'],
-  methods: {
-    updateValue(value) {
-      this.$emit('input', value)
-    }
-  }
-}
+<script setup>
+defineProps(['titulo'])
 </script>
 ```
