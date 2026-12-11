@@ -1,5 +1,6 @@
 # Proyectos Vue. SFC
 - [Proyectos Vue. SFC](#proyectos-vue-sfc)
+  - [Introducción a los componentes](#introducción-a-los-componentes)
   - [Crear un proyecto Vue](#crear-un-proyecto-vue)
     - [_Scaffolding_ creado](#scaffolding-creado)
       - [package.json](#packagejson)
@@ -25,6 +26,44 @@
     - [Iconos](#iconos)
   - [Crear un nuevo componente](#crear-un-nuevo-componente)
   - [Depurar el código en la consola](#depurar-el-código-en-la-consola)
+
+## Introducción a los componentes
+El sistema de componentes es un concepto importante en Vue y en cualquier framework moderno. En lugar de separar nuestra aplicación en ficheros según el tipo de información que contienen (ficheros html, css o js) es más lógico separarla según su funcionalidad. Una página web muestra una UI donde se pueden distinguir diferentes partes. En el siguiente ejemplo tenemos:
+
+![Ejemplo de página web](./img/borsaTreball.png)
+
+- un menú que es una lista que contiene
+  - (repetido) un elemento de menú, cada uno formado por un logo y un texto
+- una barra de título, con un icono y 2 textos
+- una tabla con la información a mostrar, formada por
+  - un elemento para filtrar la información formado por un input y un botón de buscar
+  - un botón para añadir nuevos elementos a la tabla
+  - una cabecera con los nombres de cada campo
+  - (repetido) una fila para mostrar cada elemento de información, con botones para realizar diferentes acciones
+  - un pie de tabla con información sobre los datos mostrados
+- un pie de página
+
+Pues estos elementos podrían constituir diferentes componentes: nuestras aplicaciones estarán compuestas de pequeños componentes independientes y reusables en diferentes partes de nuestra aplicación o en otras aplicaciones (podemos usar el elemento de buscar en otras páginas de nuestra aplicación o incluso en otras aplicaciones). También es habitual que un componente contenga otros subcomponentes, estableciéndose relaciones padre-hijo (por ejemplo el componente tabla tiene como subcomponentes el buscador y cada una de las filas, y el componente fila tendrá un subcomponente por cada botón que queramos poner en ella).
+
+Para saber qué debe ser un componente y que no, podemos considerar un componente como un elemento que tiene entidad propia, tanto a nivel funcional como visual, es decir, que puede ponerse en el lugar que queramos de la aplicación y se verá y funcionará correctamente. Además es algo que es muy posible que pueda aparecer en más de un lugar de la aplicación. En definitiva un componente es un objeto Javascript que:
+- es una parte visual de la aplicación (debe tener HTML asociado)
+- tiene su propia funcionalidad (incluye código JS)
+- puede reutilizarse y combinarse con otros componentes para formar componentes mayores
+
+El componente es un objeto con una parte de **HTML** donde definimos su estructura y una parte **JS** que le da su funcionalidad. Cuando trabajemos con _Single File Components (SFC)_ también se incluirá una parte **CSS** para establecer su apariencia.
+
+Separar nuestra aplicación en componentes nos va a ofrecer muchas ventajas:
+* encapsulamos el código de la aplicación en elementos más sencillos
+* facilita la reutilización de código
+* evita tener código repetido
+
+Aunque también tiene sus inconvenientes: habrá que geationar la comunicación entre componentes.
+
+El primer paso a la hora de hacer una aplicación debe ser analizar qué componentes tendrá. Para ello podemos hacer un _mockup_ de la aplicación donde se vean los diferentes elementos que la componen y cómo se relacionan entre ellos. A partir de ahí podemos ir creando los componentes necesarios.
+
+En definitiva nuestra aplicación será como un árbol de componentes con la instancia principal de Vue como raíz.
+
+![Árbol de componentes](https://vuejs.org/assets/components.B1JZbf0_.png)
 
 ## Crear un proyecto Vue
 Aunque como vimos en la introducción, se puede usar Vue enlazando la librería directamente en el HTML, lo más habitual es crear una aplicación Vue completa usando un _build tool_ como **Vite** (recomendado) o **Vue CLI**. Las ventajas de hacerlo así son muchas:

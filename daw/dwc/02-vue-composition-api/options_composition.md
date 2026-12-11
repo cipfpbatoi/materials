@@ -10,9 +10,9 @@
   - [Variables calculadas y observadores](#variables-calculadas-y-observadores)
 
 ## Introducción
-En los apartados anteriores hemos visto cómo crear aplicaciones Vue usando la _Options API_. Esta forma de programar es muy sencilla y adecuada para aplicaciones pequeñas y medianas. Sin embargo, a medida que las aplicaciones crecen en tamaño y complejidad, la _Options API_ puede volverse difícil de manejar debido a la dispersión de la lógica relacionada en diferentes opciones del componente (como `data`, `methods`, `computed`, etc.).
+En los apartados anteriores hemos visto cómo crear aplicaciones Vue usando la _Composition API_. Es la sintaxis recomendada y mejora la reusabilidad del código respecto a la más antigua _Options API_. En este apartado vamos a ver las diferencias entre ambas formas de programar en Vue, centrándonos en la reactividad.
 
-Para abordar estos desafíos, Vue 3 introdujo la _Composition API_, que permite organizar y reutilizar la lógica de una manera más flexible y modular. En este apartado vamos a ver las diferencias entre ambas formas de programar en Vue, centrándonos en la reactividad.
+Si queréis aprender a usar la _optrions API_ podéis consultar los [apuntes anteriores](../02-vue/) y la [documentación oficial de Vue](https://vuejs.org/guide/essentials/options-api.html#options-api).
 
 ## Reactividad en Vue
 Vue usa un sistema de reactividad que hace que cuando una variable que está enlazada a la vista cambia su valor automáticamente se actualice la vista para reflejar el nuevo valor.
@@ -25,13 +25,13 @@ Este sistema de reactividad es una de las características más potentes de Vue,
 En la _Options API_ cada componente exporta un objeto con diferentes opciones como `data`, `methods`, `computed`, `watch`, etc. Cada una de estas opciones tiene una función específica:
 - `data`: define el estado reactivo del componente. Todas las variables definidas aquí son reactivas
 - `methods`: define los métodos del componente. Aquí se definen las funciones que pueden modificar el estado o realizar acciones
-- `computed`: define propiedades calculadas que dependen de otras propiedades reactivas. Se definen como funciones y su valor se recalcula automáticamente cuando cambian sus dependencias
-- `props`: define las propiedades que el componente puede recibir de su padre
+- `computed`: define variables calculadas que dependen de otras variables reactivas. Se definen como funciones y su valor se recalcula automáticamente cuando cambian sus dependencias
+- `props`: define las variables que el componente puede recibir de su padre
 - `mounted`, `created`, etc.: son _hooks_ del ciclo de vida del componente que permiten ejecutar código en momentos específicos del ciclo de vida del componente.
-- `watch`: define observadores que reaccionan a cambios en propiedades reactivas. Se usan para ejecutar código en respuesta a cambios específicos en el estado.
+- `watch`: define observadores que reaccionan a cambios en variables reactivas. Se usan para ejecutar código en respuesta a cambios específicos en el estado.
 - Y otras opciones más avanzadas.
 
-Todas las variables que definamos en `data`, así como las propiedades recibidas en `props` y las declaradas en `computed`, son reactivas, lo que significa que Vue actualiza automáticamente el DOM para reflejar cualquier cambio en su estado.
+Todas las variables que definamos en `data`, así como las variables recibidas en `props` y las declaradas en `computed`, son reactivas, lo que significa que Vue actualiza automáticamente el DOM para reflejar cualquier cambio en su estado.
 
 Son directamente accesibles en el _template_ pero para acceder a ellas en el _script_ debemos hacerlo a través de `this.`. Por ejemplo, si tenemos una variable `count` en `data`, para acceder a ella en un método debemos usar `this.count`.
 
@@ -198,25 +198,24 @@ const updateName = (newName) => {
 </template>
 ```
 
-Sin embargo `reactive()` tiene algunas limitaciones que podemos ver en la [documentación oficial de Vue](https://vuejs.org/guide/essentials/reactivity-fundamentals.html#limitations-of-reactive) por lo que se recomienda usar `ref()` incluso para objetos y arrays.
+`reactive()` tiene algunas limitaciones que podemos ver en la [documentación oficial de Vue](https://vuejs.org/guide/essentials/reactivity-fundamentals.html#limitations-of-reactive).
 
 ## Comunicación entre componentes y reactividad
 Como veremos en el siguiente tema, cuando se trabaja con componentes en Vue la reactividad también se extiende a la comunicación entre componentes. Los componentes pueden pasar datos entre sí utilizando props y eventos, y Vue garantiza que cualquier cambio en los datos reactivos se refleje en todos los componentes afectados.
 
-Por ejemplo, si un componente padre pasa una variable reactiva como prop a un componente hijo, cualquier cambio que haga el padre en ella se reflejará automáticamente en el hijo. Pero el hijo **nunca debe cambiar el valor de una prop**: si necesita cambiarlo debe emitir un evento para que lo haga el padre, que es el dueño del dato. Si la prop es un objeto o un array Vue no impide que el hijo modifique sus propiedades (y el cambio se vería también en el padre), pero no debemos hacerlo porque se pierde el control de quién cambia los datos. Lo veremos en el apartado [Nunca cambiar el valor de una prop](./comunicar_componentes.md#nunca-cambiar-el-valor-de-una-prop).
+Por ejemplo, si un componente padre pasa una variable reactiva a un componente hijo, cualquier cambio que haga el padre en ella se reflejará automáticamente en el hijo. Pero el hijo **nunca debe cambiar el valor de una variable del padre**: si necesita cambiarlo debe emitir un evento para que lo haga el padre, que es el dueño del dato. Si la variable es un objeto o un array Vue no impide que el hijo modifique sus propiedades (y el cambio se vería también en el padre), pero no debemos hacerlo porque se pierde el control de quién cambia los datos. Lo veremos en el apartado [Nunca cambiar el valor de una prop](./comunicar_componentes.md#nunca-cambiar-el-valor-de-una-prop).
 
 Además, Vue proporciona un sistema de gestión de estado, como Pinia, que permite compartir datos reactivos entre múltiples componentes de manera más estructurada y escalable.
 
 En resumen, la reactividad en Vue es una característica fundamental que facilita la creación de interfaces de usuario dinámicas y reactivas, tanto a nivel de variables individuales como en la comunicación entre componentes.
 
 ## Variables calculadas y observadores
-Como hemos visto con `computed` podemos declarar variables calculadas que dependen de otras variables reactivas. En realidad es como una función que devuelve un valor calculado en función de otras variables. 
+Con `computed` podemos declarar variables calculadas que dependen de otras variables reactivas. En realidad es como una función que devuelve un valor calculado en función de otras variables. 
 
 Pero la ventaja de definirlas como `computed` y no como una función normal es que Vue cachea su valor por lo que no vuelven a calcularse cada vez que son llamadas. Sólo las recalcula cuando cambia alguna de las variables de las que dependen, lo que mejora el rendimiento de la aplicación.
 
 A la hora de llamarlas se llaman como si fueran variables normales y no como funciones (se llaman sin `()`).
 
-El valor devuelto por una propiedad computada es un estado derivado por lo que su valor debe tratarse como de solo lectura y nunca debe modificarse; en su lugar, actualiza el estado de origen del que depende para activar nuevos cálculos.
+El valor devuelto por una variable _computed_ es un estado derivado por lo que su valor debe tratarse como de solo lectura y nunca debe modificarse; en su lugar, actualiza el estado de origen del que depende para activar nuevos cálculos.
 
-**IMPORTANTE**: las funciones computadas solo deben realizar cálculos puros y estar libres de efectos secundarios: no deben modificar otros estados, realizar solicitudes asíncronas ni modificar el DOM. Su única responsabilidad debe ser calcular y devolver un valor en función de otros. Más adelante en esta guía, hablaremos sobre cómo realizar efectos secundarios en respuesta a cambios de estado con _watchers_ (observadores).
-
+**IMPORTANTE**: las funciones _computed_ solo deben realizar cálculos puros y estar libres de efectos secundarios: no deben modificar otros estados, realizar solicitudes asíncronas ni modificar el DOM. Su única responsabilidad debe ser calcular y devolver un valor en función de otros. Más adelante en esta guía, hablaremos sobre cómo realizar efectos secundarios en respuesta a cambios de estado con _watchers_ (observadores).
