@@ -90,18 +90,27 @@ También se pueden enlazar varios _if_ _else_ con `v-else-if`:
 ## Bucles: v-for
 Esta directiva repite el elemento HTML en que se encuentra una vez por cada elemento del array al que se enlaza.
 
-<p class="codepen" data-height="300" data-default-tab="html,result" data-slug-hash="ExvLZOz" data-user="juanseguravasco" style="height: 300px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: 2px solid; margin: 1em 0; padding: 1em;">
-  <span>See the Pen <a href="https://codepen.io/juanseguravasco/pen/ExvLZOz">
-  v-for</a> by Juan Segura (<a href="https://codepen.io/juanseguravasco">@juanseguravasco</a>)
-  on <a href="https://codepen.io">CodePen</a>.</span>
-</p>
-<script async src="https://cpwebassets.codepen.io/assets/embed/ei.js"></script>
+```html
+  <ul>
+    <li v-for="elem in todos">
+      {{ elem.title}}
+    </li>
+  </ul>
+```
 
-La directiva v-for recorre el array _todos_ y para cada elemento del array crea una etiqueta \<li> y carga dicho elemento en la variable _elem_ a la que podemos acceder dentro del \<li>. 
+```javascript
+  const todos = reactive([
+    { title: 'Aprender Vue', done: true },
+    { title: 'Aprender React', done: false },
+    { title: 'Aprender Angular', done: false }
+  ])
+```
+
+La directiva v-for recorre el array _todos_ y para cada elemento del array crea una etiqueta \<li> y carga dicho elemento en la variable _elem_ a la que podemos acceder dentro del \<li>. Fijaos que al ser un array en lugar de usar _ref_ usamos _reactive_.
 
 Además del elemento nos puede devolver su índice en el array: `v-for="(elem, index) in todos" ...`.
 
-Vue es más eficiente a la hora de renderizar si cada elemento que crea *v-for* tiene su propia clave, lo que se consigue con el atributo *key*. Podemos indicar como clave algún campo único del elemento o el índice:
+Vue es más eficiente a la hora de renderizar si cada elemento que crea *v-for* tiene su propia clave, lo que se consigue con el atributo *key*. Podemos indicar como clave algún campo único del elemento (como su _id_) o su índice:
 ```html
 <... v-for="(item) in todos" :key="item.id" ...>
 o
@@ -122,16 +131,32 @@ NOTA: No se recomienda usar `v-for` y `v-if` sobre el mismo elemento. Si se hace
 ## Eventos: v-on
 Esta directiva captura un evento y ejecuta un método como respuesta al mismo.
 
-<p class="codepen" data-height="300" data-default-tab="html,result" data-slug-hash="ExvLZGB" data-user="juanseguravasco" style="height: 300px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: 2px solid; margin: 1em 0; padding: 1em;">
-  <span>See the Pen <a href="https://codepen.io/juanseguravasco/pen/ExvLZGB">
-  v-for</a> by Juan Segura (<a href="https://codepen.io/juanseguravasco">@juanseguravasco</a>)
-  on <a href="https://codepen.io">CodePen</a>.</span>
-</p>
-<script async src="https://cpwebassets.codepen.io/assets/embed/ei.js"></script>
+```html
+  <ul>
+    <li v-for="elem in todos">
+      {{ elem.title}}
+    </li>
+  </ul>
+  <button v-on:click="delTodos">Borrar lista</button>
+```
 
-El evento que queremos capturar se pone tras el carácter `:` y se indica el método que se ejecutará.
+```javascript
+  const todos = reactive([
+    { title: 'Aprender Vue', done: true },
+    { title: 'Aprender React', done: false },
+    { title: 'Aprender Angular', done: false }
+  ])
 
-Fijaos en el método _delTodos()_ que para hacer referencia desde el objeto Vue a alguna variable o método se le antepone **_this._**
+  const delTodos = () => {
+      if (confirm('¿Deseas borrar la lista de cosas a hacer?')) {
+        todos.splice(0, todos.length);
+      }
+    }
+```
+
+NOTA: Fijaos que para acceder a la variable _todos_ no se usa el `.value` como en el caso de las variables _ref_ porque _todos_ es un objeto reactivo creado con _reactive_. Pero no podemos volver a asignarle un nuevo valor (como `todos = []`) porque _reactive_ no permite cambiar la referencia del objeto, sólo sus propiedades (se perdería su reactividad). Por eso usamos el método _splice_ para vaciar el array.
+
+El evento que queremos capturar se pone tras el carácter `:` y como valor del atributose indica el método que se ejecutará.
 
 Se puede pasar un parámetro a la función escuchadora:
 ```vue
@@ -189,27 +214,20 @@ Además queremos que:
 * debajo tendremos otro botón que borrará toda la lista de cosas a hacer tras pedir confirmación al usuario
 
 ### Solución de la aplicación
-Puedes ver una solución al problema planteado en:
-
-<p class="codepen" data-height="300" data-default-tab="html,result" data-slug-hash="zYdjNgg" data-user="juanseguravasco" style="height: 300px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: 2px solid; margin: 1em 0; padding: 1em;">
-  <span>See the Pen <a href="https://codepen.io/juanseguravasco/pen/zYdjNgg">
-  Untitled</a> by Juan Segura (<a href="https://codepen.io/juanseguravasco">@juanseguravasco</a>)
-  on <a href="https://codepen.io">CodePen</a>.</span>
-</p>
-<script async src="https://cpwebassets.codepen.io/assets/embed/ei.js"></script>
+Puedes ver una solución al problema planteado en [Vue SFC Playground](https://play.vuejs.org/#eNqVVG1v0zAQ/iunfGkrhQQY4sPICtvYByY0EJv2hSDkJpfWm2MH2+k6Vf1R+wVI7I9xdl6ajjGBFEWy7+655+4e3zo4rKpoWWOwHyQm07yyYNDW1TSVvKyUtrAGjUVIP5ZZvkTYQKFVCSMKGqUylZmSxoJVuTJw0LuNv6YSYO1+AJZbgfuQBh+RaQmnbMnOfa40CBuPXElyKJgw6C424V9CL2v8j5ijmoscjCrRLricA7tBd3iAYDWBOoBUfptsK5J4c0FF+ZqK8Wg0MOUoWtOYyxxXEziYNsl9GyJTCZ5hYwvhxeRNKgm8iWV53sVuw3gB4zZftGSixklfiwesarMYr7vCdjzDYR9g43K5uB0fSjYaeQPR6Jm0VbipPaBC9oLrcjz69fM9GmQGZkprph0bBoI+biwjAMiUISuDBctQvx1NHvBuG/E8bM8C5dwuGo4NlVQmcaM7UhwdLJaVYBbpBJAsXk6PhxkAjUVg93dqP4nJ6J1qActnvDhIg2GSNPBWsgtO9kJpchhzwg+hHRqXDa3e1TmzGYr+SBdcVjXJ+7ZCis8WmF3P1CoNCLJU1EG6dJiRG8IAhwLJ2PF63IOexxq8yc8VNtSOPjqm8CGaqZgkOKQh/zOEi9lWFu+Wlsxqa5WEdxmN6JpItnJoFU1Mj/zMk7hx7LoZC960Pa4bsKTqeJ0pmtItWEZLwMAP0l2pjPUYbp/0zdy2rlVp25Y/KLVvhcyH93cs57tkkpl+PKwTdl/Drm53QaoptbDZXptNQzSJByoMwsAa/yDm0ZVRkhallziJQZUVF6g/VZbTg0qD/U78xFwIdXPq79x6afdNK6BH7q8MacqtrM+aHpxebncUqZrpOdKqdOaT8zNcbddmGlAna0HeTxi/0NITtePYuB3VMifaAz/P9oNf97QmL8zJyqI0XVH9fvT+aUCL//iJ0rd096JX3UOnLn635hK1Q6UWvo6eR3vB5jdOax27).
 
 Cosas a comentar:
 * *HTML* 
-  * linea 3: el \<ul> sólo se mostrará si hay elementos en la lista (todos.length)
-  * línea 4: la directiva v-for además de crear una variable con el elemento crea otra con su posición dentro del array que usaremos para borrarla
-  * línea 4: al método que llamamos al producirse el evento _dblclick_ le pasamos el índice de dicho elemento en el array de cosas a hacer
-  * línea 6: enlazamos cada checkbox con la propiedad _done_ del elemento de forma que al marcar al checkbox la propiedad valdrá *true* y al desmarcarlo valdrá *false*
-  * líneas 7 a 12: para mostrar un elemento no hecho usamos un **_span_** y para mostrar uno hecho un **_del_** para que aparezca tachado
-  * línea 16: si no se muestra el \<ul> se mostrará un párrafo diciendo que no hay elementos en la lista
-  * línea 17: el input lo enlazamos a una nueva variable, _newTodo_, donde guardaremos lo que se escriba
+  * linea 38: el \<ul> sólo se mostrará si hay elementos en la lista (todos.length)
+  * línea 39: la directiva v-for además de crear una variable con el elemento crea otra con su posición dentro del array que usaremos para borrarla
+  * línea 41: enlazamos cada checkbox con la propiedad _done_ del elemento de forma que al marcar al checkbox la propiedad valdrá *true* y al desmarcarlo valdrá *false*
+  * líneas 42 a 47: para mostrar un elemento no hecho usamos un **_span_** y para mostrar uno hecho un **_del_** para que aparezca tachado
+  * línea 49: al método que llamamos al producirse el evento _click_ sobre un botón de borrar le pasamos el índice de dicho elemento en el array de cosas a hacer
+  * línea 52: si no se muestra el \<ul> se mostrará un párrafo diciendo que no hay elementos en la lista
+  * línea 53: el input para añadir una nueva tarea lo enlazamos a la variable, _newTodo_, donde se guarda lo que se escriba
 * *Javascript* 
-  * línea 4: creamos la nueva variable _newTodo_ para guardar el título de la nueva cosa a añadir. Lo inicializamos a una cadena vacía y así el input estará vacío de entrada
-  * línea 27: delTodo recibe como parámetro el índice del elemento a borrar así que sólo tiene que hacer un splice al array
-  * línea 30: addTodo añade al array un nuevo elemento con el texto que hay en el input y después vacía dicho texto
-
-También puedes descargarte el [repositorio](https://github.com/juanseguravasco/vue-todo-list/tree/1-directivas) con el código fuente de este ejemplo.
+  * línea 4: creamos la variable reactiva _todos_ con las tareas a hacer. COmo es un objeto se declara con _reactive_ y no con _ref_
+  * línea 17: creamos la variable _newTodo_ para guardar el título de la nueva cosa a añadir. Lo inicializamos a una cadena vacía y así el input estará vacío de entrada. En este casi sí se crea con _ref_ porque es una variable simple y no un objeto, por loq eu para cambiarla hay que usar la propiedad `.value`
+  * línea 19: delTodo recibe como parámetro el índice del elemento a borrar así que sólo tiene que hacer un splice al array
+  * línea 22: addTodo añade al array un nuevo elemento con el texto que hay en el input y después vacía dicho texto
+  * línea 28: delTodos borra toda la lista de cosas a hacer tras pedir confirmación al usuario. La borramos con un splice para no perder la reactividad del array.

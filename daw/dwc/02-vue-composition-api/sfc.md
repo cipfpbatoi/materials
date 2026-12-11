@@ -25,10 +25,9 @@
     - [Iconos](#iconos)
   - [Crear un nuevo componente](#crear-un-nuevo-componente)
   - [Depurar el código en la consola](#depurar-el-código-en-la-consola)
-  - [Aplicación de ejemplo](#aplicación-de-ejemplo)
 
 ## Crear un proyecto Vue
-Aunque como hemos visto, se puede usar Vue enlazando la librería directamente en el HTML, lo más habitual es crear una aplicación Vue completa usando un _build tool_ como **Vite** (recomendado) o **Vue CLI**. Las ventajas de hacerlo así son muchas:
+Aunque como vimos en la introducción, se puede usar Vue enlazando la librería directamente en el HTML, lo más habitual es crear una aplicación Vue completa usando un _build tool_ como **Vite** (recomendado) o **Vue CLI**. Las ventajas de hacerlo así son muchas:
 * Crea automáticamente el _scaffolding_ básico de nuestro proyecto basándose en una serie de plantillas predefinidas
 * Facilita el trabajo con componentes, permitiendo que cada uno de ellos esté en su propio fichero (**SFC**, _Single File Components_)
 * Incluye utilidades y herramientas como Babel, Uglify, ... que permiten
@@ -40,7 +39,7 @@ Aunque como hemos visto, se puede usar Vue enlazando la librería directamente e
 
 Para crear un nuevo proyecto Vue usaremos la herramienta [Vite](https://vitejs.dev/) igual que hicimos en Javascript, que es un _build tool_ moderno y muy rápido. Vite permite crear proyectos con diferentes frameworks (Vue, React, Svelte, ...).
 
-Podríamos crearlo con el comando `npm create vite@latest` y eligiendo el framework _Vue_ cuando nos pregunta pero lo haremos con el comando:
+Podríamos crearlo con el comando `npm create vite@latest` y eligiendo el framework _Vue_ cuando nos pregunta pero lo haremos más fácilmente con el comando:
 
 ```bash
 npm create vue@latest
@@ -110,7 +109,9 @@ import App from './App.vue'
 createApp(App).mount('#app')
 ```
 
-Es el fichero JS principal. Importa la utilidad _createApp_ de la librería _Vue_ y el componente _App.vue_. Crea la instancia de Vue con el componente definido en _App.vue_ y lo renderiza en el elemento _#app_ del _index.html_.
+Es el fichero JS principal. Importa el CSS y la utilidad _createApp_ de la librería _Vue_, así como el componente _App.vue_ (es el componente principal de la aplicación, donde pondremos lo que querríamos en el _index.html_). 
+
+Crea la instancia de Vue con el componente definido en _App.vue_ y lo renderiza en el elemento _#app_ del _index.html_.
 
 ## Los ficheros SFC (_Single File Component_)
 Lo normal es separar el código de nuestra aplicación en diferentes componentes y que cada uno de ellos pueda guardarse en su propio fichero y así no tenemos un fichero con demasiado código. A estos ficheros que contienen un componente se les llama _Single File Components (SFC)_ y tienen extensión **.vue**. 
@@ -127,7 +128,7 @@ La mayoría de editores soportan estos ficheros instalándoles algún plugin, (c
 Veamos en detalle cada una de las secciones del SFC.
 
 ### \<template>
-Aquí incluiremos el HTML que sustituirá a la etiqueta del componente. Recuerda que en las versiones anteriores a Vue3 dentro sólo puede haber un único elemento HTML (si queremos poner más de uno los incluiremos en otro que los englobe).
+Aquí incluiremos el HTML que sustituirá a la etiqueta del componente. En las versiones anteriores a Vue3 dentro sólo puede haber un único elemento HTML (si queremos poner más de uno los incluiremos en otro que los englobe). A partir de Vue3 podemos poner varios elementos HTML dentro del template, aunque lo más habitual es que haya un único elemento que englobe a todos los demás.
 
 ```html
 <template>
@@ -162,16 +163,15 @@ div.greetings
 ```
 
 ### \<script>
-Aquí definimos y exportamos el componente-. Si estamos usando la sintaxis de Options API el componente será un objeto con diferentes propiedades, entre otras:
-- **name**: el nombre del componente. Es recomendable ponerlo, aunque sólo es obligatorio en caso de componentes recursivos. Es el nombre con el que se referenciará al componente en la consola del navegador usando las _Dev tools_.
-- **components**: aquí registramos componentes hijos que queramos usar en el _template_ de este componente (debemos haber importado previamente los ficheros _.vue_ que los contienen). En el _template_ usaremos como etiqueta el nombre con que lo registramos aquí
-- **props**: donde registramos los parámetros que nos pasa el componente padre como atributos de la etiqueta que renderiza este componente
-- **data()**: función que devuelve un objeto con todas las variables locales del componente
-- **methods**: objeto con los métodos del componente
-- **computed**: aquí pondremos las variables calculadas del componente. Lo veremos en detalle en [Profundizando en Vue](./profundizando.md#computed)
-- **created()**, **mounted()**, ...: funciones _hook_ que se ejecutan al crearse el componente, al montarse, ... Aquí pondremos el código que queremos que se ejecute al cargar un componente, como pedir a la BBDD los datos que necesita. Veremos los diferentes _hooks_ en [Profundizando en Vue](./profundizando.md#ciclo-de-vida-del-componente)
-- **watch**: si queremos observar manualmente cambios en alguna variable y ejecutar código como respuesta a ellos (recuerda que Vue ya se encarga de actualizar la vista al cambiar las variables y viceversa). Lo veremos en detalle en [Profundizando en Vue](./profundizando.md#watchers)
-- ...
+Aquí definimos y exportamos el componente. Si estamos usando la sintaxis de Options API el componente será un objeto con diferentes propiedades (podéis verlas en los apuntes de [Options API](https://cipfpbatoi.github.io/materials/daw/dwc/02-vue/03_1-sfc.html#script)).
+
+El _Composition API_ la etiqueta será `<script setup>` y dentro definimos las variables y métodos del componente, que serán accesibles desde el template.
+
+```javascript
+<script setup>
+// Código del componente
+</script>
+```
 
 ### \<style>
 Aquí pondremos estilos CSS que se aplicarán al componente. Podemos usar CSS, SASS o [PostCSS](https://postcss.org/). Si queremos importar ficheros de estilo con `@import` deberíamos guardarlos dentro de la carpeta _assets_ de nuestra aplicación.
@@ -225,23 +225,7 @@ import TheWelcome from './components/TheWelcome.vue'
 </script>
 ```
 
-Lo que hace es importar los componentes que se utilizan en el template. Esta es la sintaxis de _Composition API_. En sintaxis de _Options API_ sería:
-
-```javascript
-<script>
-import HelloWorld from './components/HelloWorld.vue'
-import TheWelcome from './components/TheWelcome.vue'
-
-export default {
-  components: {
-    HelloWorld,
-    TheWelcome
-  }
-}
-</script>
-```
-
-En esta sintaxis siempre se exporta un objeto con las opciones del componente, en este caso la opción _components_ donde se registran los componentes que hemos importado.
+Lo único que hace es importar los componentes que se utilizan en el _template_. 
 
 ##### Sección **_style_**
 
@@ -263,22 +247,7 @@ defineProps({
 </script>
 ```
 
-Con `defineProps` declara que recibe el parámetro _msg_, que es de tipo String y obligatorio. 
-
-En sintaxis **_Options API_** sería:
-
-```javascript
-<script>
-export default {
-  props: {
-    msg: {
-      type: String,
-      required: true,
-    },
-  }
-}
-</script>
-```
+Con `defineProps` declara que este componente recibe el parámetro _msg_, que es de tipo String y obligatorio. 
 
 ##### Sección **_template_**
 
@@ -320,7 +289,7 @@ npm run build
 Este comando genera los JS y CSS para subir a producción dentro de la carpeta _dist_. El contenido de esta carpeta es lo único que debemos subir a nuestro servidor de producción.
 
 ## Añadir nuevos paquetes y plugins
-Si queremos usar un nuevo paquete en nuestra aplicación lo instalaremos con _npm_:
+Si queremos usar un nuevo paquete en nuestra aplicación lo haremos como vimos en Javascript, con _npm_:
 ```bash
 npm install nombre-paquete
 ```
@@ -340,7 +309,7 @@ Si queremos usarlo lo instalaremos como una dependencia de producción y despué
 import "bootstrap/dist/css/bootstrap.css"
 ```
 
-Recuerda que siempre es conveniente importar _Bootstrap_ antes de importar nuestro propio CSS (antes de la línea `import './assets/main.css'`). 
+Recuerda que siempre es conveniente importar el CSS de _Bootstrap_ antes de importar nuestro propio CSS (antes de la línea `import './assets/main.css'`). 
 
 Si necesitamos algún componente de _Bootstrap_ que utilice Javascript importaríamos también su javascript en el fichero _main.js_ pero en este caso después de montar la aplicación vue:
 
@@ -396,25 +365,14 @@ Respecto a los componentes de _Bootstrap_, para que funcionen sólo tenemos que 
 En lugar de usar atributos _data-bs-_ podemos _envolver_ los componentes bootstrap en componentes Vue como se explica en muchas páginas, como [Using Bootstrap 5 with Vue 3](https://stackoverflow.com/questions/65547199/using-bootstrap-5-with-vue-3).
 
 ## Crear un nuevo componente
-Creamos un nuevo fichero en **/src/components** (o en alguna subcarpeta dentro) con extensión _.vue_. Donde queramos usar ese componente debemos importarlo y registrarlo como ya hemos visto:
+Creamos un nuevo fichero en **/src/components** (o en alguna subcarpeta dentro) con extensión _.vue_ (por ejemplo `CompName.vue`).
 
-// En sintaxis Composition API
+Donde queramos usar ese componente debemos importarlo como ya hemos visto:
+
 ```javascript
 import CompName from './CompName.vue'
 ```
 
-// En sintaxis Options API
-```javascript
-import CompName from './CompName.vue'
-
-export default {
-  ...
-  components: {
-    'comp-name': CompName
-  }
-  ...
-}
-```
 
 Y ya podemos incluir el componente en el HTML:
 ```html
@@ -431,117 +389,3 @@ Como estamos usando _Vite_ no se está ejecutando nuestro código directamente s
 Recordad que con las **Vue DevTools** tenemos una nueva pestaña en la consola desde la que podemos ver todos nuestros componentes con sus propiedades y datos:
 
 ![Vue DevTools](./img/vue_devtools.png)
-
-## Aplicación de ejemplo
-Recordemos estamos haciendo una aplicación para gestionar una lista de tareas a realizar. Ahora vamos a hacerla en un proyecto _Vite_ para lo que crearemos un nuevo proyecto (podemos decirle que no cree los componentes de ejemplo porque no los usaremos) y en el _App.vue_ renderizamos nuestra aplicación.
-
-En el _template_ de _App.vue_ pondremos el DIV del HTML de nuestra aplicación y en el _script_ pondremos todo el código JS que teníamos en el bloque de directivas. En modo _Options API_ quedaría:
-```vue
-<script>
-export default {
-  name: 'App',
-  data: () => ({
-      todos: [
-        { id: 1, title: "Learn JavaScript", done: false }, 
-        { id: 2, title: "Learn Vue", done: false }, 
-        { id: 3, title: "Play around in JSFiddle", done: true }, 
-        { id: 4, title: "Build something awesome", done: true }
-      ],
-      newTodo: '',
-  }),
-  methods: {
-    addTodo() {
-      if (this.newTodo.trim()) {
-        this.todos.push({ title: this.newTodo.trim(), done: false });
-        this.newTodo = '';
-      }
-    },
-    delTodo(index) {
-      this.todos.splice(index, 1);
-    },
-    delTodos() {
-      this.todos = [];
-    },
-  }
-}
-</script>
-```
-
-Si usamos _Composition API_ el código del _script_ sería:
-```javascript
-<script>
-import { ref } from 'vue';
-export default {
-  name: 'App',
-  setup() {
-    const todos = ref([
-      { id: 1, title: "Learn JavaScript", done: false }, 
-      { id: 2, title: "Learn Vue", done: false }, 
-      { id: 3, title: "Play around in JSFiddle", done: true }, 
-      { id: 4, title: "Build something awesome", done: true }
-    ]);
-    const newTodo = ref('');
-
-    const addTodo = () => {
-      if (newTodo.value.trim()) {
-        todos.value.push({ title: newTodo.value.trim(), done: false });
-        newTodo.value = '';
-      }
-    };
-
-    const delTodo = (index) => {
-      todos.value.splice(index, 1);
-    };
-
-    const delTodos = () => {
-      todos.value = [];
-    };
-
-    return {
-      todos,
-      newTodo,
-      addTodo,
-      delTodo,
-      delTodos
-    };
-  }
-}
-</script>
-```
-
-y abreviado:
-```javascript
-<script setup>
-import { ref } from 'vue';
-const todos = ref([
-  { id: 1, title: "Learn JavaScript", done: false }, 
-  { id: 2, title: "Learn Vue", done: false }, 
-  { id: 3, title: "Play around in JSFiddle", done: true }, 
-  { id: 4, title: "Build something awesome", done: true }
-]);
-const newTodo = ref('');    
-
-const addTodo = () => {
-  if (newTodo.value.trim()) {
-    todos.value.push({ title: newTodo.value.trim(), done: false });
-    newTodo.value = '';
-  }
-};
-
-const delTodo = (index) => {
-  todos.value.splice(index, 1);
-};
-
-const delTodos = () => {
-  todos.value = [];
-};
-
-</script>
-```
-
-La principal diferencia es que en _Composition API_ debemos usar `ref()` para definir las variables reactivas y acceder a su valor con `.value` mientras que en _Options API_ todas las variables son reactivas y accedemos directamente a ellas con `this.`. Sin embargo, en el _template_ de ambos casos accedemos a las variables directamente sin usar `.value` ni `this.`.
-
-Puedes ver la aplicación en:
-https://play.vuejs.org/#eNqVVdtO4zAQ/ZVRXpqKbLJcnkpAC4iVQLvsakG8EB7cZkoNjp21nVKE+lF8Az+2YychaSlI26dmbj5zfGb8HByVZTyvMBgFqZloXlowaKvyMJO8KJW28Awap7CEqVYFDCh0sJ/JTE6UNBasypWBAxcS3mQSKJrnI9iOwHIrcARZ8AOZlnDO5uzS18+CCHIlyTdlwiAsI+gSd94lXlf4acZuL+O3YE/AtKpkDpzOvPzO81z08q2u1tL3eunHFRc5GFWgnXF5B+wR3cd6eiZvh0RBTYDExyvioKFgMBjuA/06glieN/5wCAeH8OyO5lMIm8R4zkSFsdW8CIfD2g1Q5xZscZZTpie5CdSYVxMMQ/IRcnL4qj+ZncVk6swxz4cRfB3W9foVysrMwrp5f8BWd1mbMK1R7zp3FVdCCePAqQIcOcuePHIUbffcYhHRreS4WCWCIqdcF+HgmhlgMFZaMw2CgWUaWRYMYAtccuxB0seAbB1V/dZMKTiR4w+JYLvGuhmSE+3ajXwIRHBjGSXWiMzmw6neze3qgWlSTxTNEn1QC6VgFukLIM353P+hv7OdwxNl/JkzNkENaCwCe31RozQhZxNWCZh/4dODLKhPFSjv7CwLGj9FCE4RU6UppKa7YZtGwaf0Yl00G6PoGcjEZVnRTD+VSCUmM5w8jNUiC6hqoYg3MvqLcIJYqeX6wTd4H8XQyJHsuptcElG9CgmVWK1pSiapKJLw/quQy+t3mqy3mo4ra5WEbxPSywNBbkSxIlJCf+wlkCZ1eEd0Inh7K0nVFk7LFuuFoot8atQCf0kbhTLWV3J7tUd1R2wzT2+UvYPYLBIKOHp9YTlfh5WO9UepreTfOnJyIFk3yl4pRNdAynQbLE16ig2iwBo/IHfxvVGSngs/AiQTVZRcoP5VWk4DlgWjdjgIsxDq8dzb3OqMWruX1gb7vSG1+UWu0aCeu9Xb+ojNO6THw7lPLy9w4R6S1kksVm7Pf+L8Q7tcVA5jHXZMjwTB7sV5tGf+0aPtf2VOFxalaZtyQP10+/gsoIfw5JPWO7i78V67FYLlP0JiXms=
-
-También puedes descargarte el código desde el [repositorio](https://github.com/juanseguravasco/vue-todo-list/tree/2-sfc) de Github.

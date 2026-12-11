@@ -7,7 +7,7 @@
     - [Javascript](#javascript)
   - [Estilos de _API_](#estilos-de-api)
   - [_Binding_ de variables](#binding-de-variables)
-    - [Enlace unidireccional: interpolación { {...}}](#enlace-unidireccional-interpolación-)
+    - [Enlace unidireccional: interpolación {{...}}](#enlace-unidireccional-interpolación-)
     - [Enlazar a un atributo: v-bind](#enlazar-a-un-atributo-v-bind)
     - [Enlace bidireccional: v-model](#enlace-bidireccional-v-model)
   - [Vue devtools](#vue-devtools)
@@ -25,10 +25,7 @@ Vue tiene una curva de aprendizaje menor que otros frameworks y es extremadament
 Este material está basado en la [guía oficial de Vue](https://vuejs.org/guide/introduction.html) y veremos además los servicios de vue-router, axios y pinia entre otros.
 
 **¿Qué framework es mejor?**
-Depende de la aplicación a desarrollar y de los gustos del programador. Tenéis algunos enlaces al respecto:
-* [Openwebminars: Vue vs React vs Angular](https://openwebinars.net/blog/vuejs-vs-react/)
-* [Carlos Azaustre: Vue vs Angular (vídeo)](https://www.youtube.com/watch?v=jTtab_rnvic)
-* ...
+Depende de la aplicación a desarrollar y de los gustos del programador.
 
 Las razones de que veamos Vue en vez de Angular o React son, en resumen:
 * **Sencillez**: aunque Angular es el framework más demandado hoy en el mercado su curva de aprendizaje es muy pronunciada. Vue es mucho más sencillo de aprender pero su forma de trabajar es muy similar a Angular por lo que el paso desde Vue a Angular es relativamente sencillo
@@ -207,6 +204,8 @@ onMounted(() => {
 </template>
 ```
 
+En la sintaxis de _Composition API_ se usan las funciones _ref_ y _reactive_ para declarar variables reactivas, que son aquellas que cuando cambie su valor van a provocar cambios en la vista. Para declarar una variable reactiva se usa la función _ref_ y para modificar su valor se usa la propiedad `.value`. Si queremos declarar un objeto reactivo (o un array) se usa la función _reactive_ y para modificar sus propiedades se hace directamente como si fuera un objeto normal.
+
 ## _Binding_ de variables
 En la [Guía de la documentación oficial de Vue](https://vuejs.org/tutorial/#step-1) tenemos un tutorial guiado donde podemos probar cada una de las funcionalidades de Vue. En la parte superior izquierda nos pregunta por nuestras preferencias: de momento escogeremos **Options** y **HTML**, aunque enseguida cambiaremos a  **SFC** y más tarde a **Composition**.
 
@@ -221,12 +220,10 @@ Donde queramos mostrar en la vista el valor de una variable simplemente la ponem
 Y en el código Javascript sólo tenemos que declarar esa variable dentro del objeto devuelto por _data()_:
 
 ```javascript
-  data: () => ({
-    counter: 0
-  })
+  const counter = ref(0)
 ```
 
-Podemos ver esa variable y manipularla desde la consola, y si cambiamos su valor vemos que cambia lo que muestra nuestra página. Esto es porque Vue (al igual que Angular o React) enlazan el DOM y los datos de forma que cualquier cambio en uno se refleja automáticamente en el otro.
+Podemos ver esa variable y manipularla desde la consola, y si cambiamos su valor vemos que cambia lo que muestra nuestra página. Esto es porque Vue enlaza el DOM y los datos de forma que cualquier cambio en uno se refleja automáticamente en el otro.
 
 ### Enlazar a un atributo: v-bind
 Para mostrar un dato en el DOM usamos la interpolación `**{ {  }}**` pero si queremos nostrarlo como atributo de una etiqueta debemos usar `v-bind`:
@@ -250,18 +247,14 @@ Tanto **`{ { }}`** como `v-bind` son un enlace unidireccional: muestran en el DO
 Pero además está la directiva `v-model` que es un enlace bidireccional que enlaza un dato a un campo de formulario y permite cambiar el valor del campo al cambiar el dato pero también cambia el dato si se modifica lo introducido en el input. 
 ```html
   <input v-model="message">
+  <p>El valor del input es: { { message }}</p>
 ```
 
-<p class="codepen" data-height="300" data-default-tab="html,result" data-slug-hash="GRvdrqp" data-user="juanseguravasco" style="height: 300px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: 2px solid; margin: 1em 0; padding: 1em;">
-  <span>See the Pen <a href="https://codepen.io/juanseguravasco/pen/GRvdrqp">
-  v-model</a> by Juan Segura (<a href="https://codepen.io/juanseguravasco">@juanseguravasco</a>)
-  on <a href="https://codepen.io">CodePen</a>.</span>
-</p>
-<script async src="https://cpwebassets.codepen.io/assets/embed/ei.js"></script>
+```javascript
+  const message = ref('Escribe aquí...')
+```
 
-Vemos que al escribir en el _input_ automáticamente cambia lo mostrado en el primer párrafo. Esta característica nos permite ahorrar innumerables líneas de código para hacer que el DOM refleje los cambios que se producen en los datos.
-
-NOTA: toda la aplicación se monta en el elemento _app_ por lo que las directivas o interpolaciones que pongamos fuera del mismo no se interpretarán.
+Al principio escribir el valor que contiene el _input_  es "Escribe aquí...". Al cambiar el valor del _input_  automáticamente cambia lo mostrado en el primer párrafo. Esta característica nos permite ahorrar innumerables líneas de código tanto para capturar el contenido del input como para hacer que el DOM refleje los cambios que se producen en los datos.
 
 | Haz el ejercicio del tutorial de [Vue.js](https://vuejs.org/tutorial/#step-5)
 

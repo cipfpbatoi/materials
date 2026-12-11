@@ -1,18 +1,21 @@
 # Comunicación entre componentes
 - [Comunicación entre componentes](#comunicación-entre-componentes)
   - [Introducción](#introducción)
+  - [Aplicación de ejemplo](#aplicación-de-ejemplo)
   - [Props (de padre a hijo)](#props-de-padre-a-hijo)
     - [Validación de props](#validación-de-props)
     - [Pasar varios parámetros](#pasar-varios-parámetros)
     - [Nunca cambiar el valor de una prop](#nunca-cambiar-el-valor-de-una-prop)
     - [Pasar otros atributos de padre a hijo](#pasar-otros-atributos-de-padre-a-hijo)
     - [Provide / Inject](#provide--inject)
+    - [Aplicación de ejemplo](#aplicación-de-ejemplo-1)
   - [Emitir eventos (de hijo a padre)](#emitir-eventos-de-hijo-a-padre)
     - [Definir y validar eventos](#definir-y-validar-eventos)
     - [Capturar el evento en el padre](#capturar-el-evento-en-el-padre)
+    - [Aplicación de ejemplo](#aplicación-de-ejemplo-2)
   - [Compartir datos](#compartir-datos)
     - [Store pattern](#store-pattern)
-  - [Aplicación de ejemplo](#aplicación-de-ejemplo)
+  - [Aplicación de ejemplo](#aplicación-de-ejemplo-3)
   - [Pinia](#pinia)
   - [Slots](#slots)
     - [Slots con nombre](#slots-con-nombre)
@@ -30,6 +33,15 @@ Nos podemos encontrar las siguientes situaciones:
 * Comunicación de hijos a padres: emitir eventos (**_$emit_**)
 * Comunicación entre otros componentes: usar el patrón **_store pattern_**
   * Comunicación _store pattern_ más compleja: usar librerías como **_Pinia_** que se encarguenarán de gestionar el almacén de datos de la aplicación
+
+## Aplicación de ejemplo
+Vamos a dividir la aplicación que hicimos para gestionar la lista de tareas en varios componentes, en concreto 4:
+- **_todo-list_**: mostrará la lista de tareas, con un subcomponente
+  - **_todo-item_**: mostrará la <LI> de cada tarea
+- **_todo-add_**: es el formulario que permitirá añadir nuevas tareas
+- **_todo-del-all_**: es el botón que permitirá borrar todas las tareas
+
+Creamos un proyecto con Vite y Vue 3 y creamos los componentes en la carpeta _components_. Simplemente cogemos el código que teníamos en _App.vue_ y lo dividimos en los distintos componentes. Al hacerlo veremos que nuestra aplicación deja de funcionar porque los datos de la lista de tareas están en el componente _todo-list_ y no se pueden acceder desde los otros componentes. Para solucionarlo deberemos aplicar lo que veremos en este tema.
 
 ## Props (de padre a hijo)
 Ya hemos visto que podemos pasar parámetros del padre al componente hijo. Si el valor del parámetro cambia en el padre automáticamente se reflejan esos cambios en el hijo.
@@ -250,6 +262,9 @@ En ocasiones necesitamos pasar datos desde un componente padre a un componente q
 
 Podemos ampliar la información en la [documentación oficial de Vue](https://vuejs.org/guide/components/provide-inject.html).
 
+### Aplicación de ejemplo
+Con esto ya podemos hacer que nuestra aplicación muestre la lista de tareas haciendo que _TodoList_ le pase a _TodoItem_ cada tarea mediante _props_.
+
 ## Emitir eventos (de hijo a padre)
 Si un componente hijo debe pasarle un dato a su padre o informarle de algo puede emitir un evento que el padre capturará y tratará convenientemente. El componente hijo puede emitir un evento desde el su _template_ o desde su _script_. Para emitir el evento desde el _template_ el hijo hace:
 ```html
@@ -393,6 +408,9 @@ Componente **_todo-list.vue_**
 
 Le estamos indicando a Vue que el evento _dblclick_ se capture en _todo-list_ directamente por lo que el componente _todo-item_ no tiene que capturarlo ni hacer nada.
 
+### Aplicación de ejemplo
+Con esto ya podemos hacer que nuestra aplicación borre una tarea capturando el evento _click_ que se produce en el botón de Borrar del subcomponente y emitiendo un evento al padre para que la borre de la lista de tareas.
+
 ## Compartir datos
 Una forma sencilla de acceder a los mismos datos desde distintos componentes que no son padre-hijo es compartiendolos datos entre ellos. Para ello creamos en un fichero _.js_ (no _.vue_) un objeto que contendrá todos los datos a compartir entre componentes y en cada componente que queramos usarlo lo importamos y lo registramos. Ejemplo:
 
@@ -512,9 +530,9 @@ import { store } from '/src/datos.js'
 **NOTA**: no debemos guardar todos los datos en el _store_ sólo los datos de aplicación (aquellos que utiliza más de un componente). Los datos privados de cada componente seguiremos declarándolos en su `data`.
 
 ## Aplicación de ejemplo
-Vamos a hacer que funcione la aplicación que tenemos hecha con _SFC_ y _Store pattern_. Para ello vamos a crear un _store_ que contendrá el array de tareas y los métodos para añadir, borrar y cambiar el estado de las tareas, así como para borrarlas todas.
+Vamos a hacer que funcione totalmente nuestra aplicación. Para ello vamos a crear un _store_ que contendrá el array de tareas y los métodos para añadir, borrar y cambiar el estado de las tareas, así como para borrarlas todas.
 
-Con lo que sabíamos hasta ahora podríamos hacer funcionar la aplicación declarando el array de tareas en el _App.vue_ y pasando los datos entre componentes mediante _props_ y eventos, pero sería un engorro y el código sería difícil de mantener.
+Sin usar un _store_ podríamos hacer funcionar la aplicación declarando el array de tareas en el _App.vue_ y pasando los datos entre componentes mediante _props_ y eventos, pero sería un engorro y el código sería difícil de mantener.
 
 Usando un _store pattern_ centralizamos los datos de aplicación y las acciones que los modifican en un único sitio:
 
@@ -522,8 +540,10 @@ Usando un _store pattern_ centralizamos los datos de aplicación y las acciones 
 // /src/store/index.js
 import { reactive } from "vue";
 
+let nextId = 5; // Para generar un id único para cada tarea
+
 export const store = {
-  debug: true,
+  debug: true,  // OPCIONAL: para depurar el código podemos poner a true esta variable y se mostrarán en la consola los métodos que se ejecutan y los parámetros que reciben
   state: reactive({
     todos: [
       { id: 1, title: "Learn JavaScript", done: false },
@@ -532,23 +552,23 @@ export const store = {
       { id: 4, title: "Build something awesome", done: true },
     ],
   }),
-  addTodoAction(newTodo) {
-    if (this.debug) console.log("addTodoAction triggered with ", newTodo);
-    this.state.todos.push(newTodo);
+  addTodoAction(newTodoTitle) {
+    if (this.debug) console.log("addTodoAction triggered with ", newTodoTitle);
+    this.state.todos.push({ id: nextId++, title: newTodoTitle, done: false });
   },
-  removeTodoAction(todoToRemove) {
-    if (this.debug)
-      console.log("removeTodoAction triggered with ", todoToRemove);
-    this.state.todos = this.state.todos.filter((todo) => todo !== todoToRemove);
+  removeTodoAction(todoIdToRemove) {
+    if (this.debug) console.log("removeTodoAction triggered with ", todoIdToRemove);
+    this.state.todos = this.state.todos.filter((todo) => todo.id !== todoIdToRemove);
   },
   clearTodosAction() {
     if (this.debug) console.log("clearTodosAction triggered");
-    this.state.todos = [];
+    this.state.todos.splice(0, this.state.todos.length);
   },
 };
 ```
 
-En el componente _todo_list_ debemos incluir el array _todos_ lo que haremos en su _computed_. El resto de componentes no necesitan acceder al array, pero sí llamarán a los métodos para cambiarlo:
+En el componente _todo_list_ debemos incluir el array _todos_ lo que haremos con _computed_. _computed_ se usa para declarar variables que dependen de otras y que se recalculan automáticamente cuando cambian esas otras. En este caso la variable local _todos_ depende de `store.state.todos` y se recalculará automáticamente cuando cambie el array de tareas en el _store_.
+
 ```vue
 // /src/components/TodoList.vue
 <script setup>
@@ -567,9 +587,8 @@ const todos = computed(() => store.state.todos);
 </template>
 ```
 
-Respecto al _todo-item_ debe cambiar los datos tanto para borrar una tarea como para marcarla como 'Hecha'/'No hecha' (se cambia el estado de la tarea).
+El resto de componentes no necesitan acceder al array, pero sí llamarán a los métodos para cambiarlo, por ejemplo _DelAll.vue_ llamará al método _clearTodosAction_ del _store_ para borrar todas las tareas: 
 
-Los componentes _add-todo_ y _del-all_ no necesitan las tareas, sólo tienen que acceder a los métodos del _store_ para cambiarlas:
 ```vue
 // /src/components/DelAll.vue
 <script setup>
@@ -585,21 +604,12 @@ const delTodos = () => {
 </template>
 ```
 
-Tenéis el código en el [repositorio](https://github.com/juanseguravasco/vue-todo-list/tree/4-comunicacion).
-
-Podemos ver la aplicación con sintaxis _Composition API_ funcionando en la [Vue Playground](https://play.vuejs.org/#eNqNVc1u2zgQfhWuLrUBW0J/Tl7Fu0nbxbYo2mBT7KXqgRHHNhOKVEnKSWD4ofoMfbHOUKIs24mRIAdq5hvOx5lvxpvkvK7TdQPJLMldaWXtmQPf1PNCy6o21rOvRphP0nm2sKZiL9IsGijsxZ897lyIDx6qHtZ9H6DegTpXqge1nxFT6DxrSWB6/MDwWnEP+MVYLuQ6HPC4ejV/axx3jLMVL8EycB4Y//XTzPIMnR3MI9OpIu5ZNHEhppJokqWzCVBTjqRaUJ61ifKsT59MEu9Koxdymd44o7FYG4IWSWmqWiqwX2ovjXZFMmPBQz680tx9DDZvG5hEe7mC8vYR+427J1uRXFpwYNdQJL3Pc7sE37rfX32Gezz3zsqIRiH6hPM/cEY1xLGFXTRaIO0BLrD9EJok9fKre3/vQbv4KCJKyG3AFwk27O2Jp+/ovk7fhLhCb7GKA008LbgNs7Bg204jvTSw/thIDXekP3ZGoFGRFMl44MXudt7RmJ3NW0JywUZdWLrmqoHUW1mNxuPIl2TiOlfduNVow7z0CmYx217YhAmj0bfgygHbUnq6ZA+KBIhacNHT8TBQ9tO6lrpuPFtPsWmgzoqku7RIGOJLWBklwKId60gJGSkZnb26rxvvjWZ/l0qWt4jr6lEkc4zIs9Z9QuW7cXykPW2JkRhd6fZrPCghOr59xwcfPPro2Ydc48VI9sJYyy1dypnCf5xgPmA/4FxoZD1cSM+UVVBwaNBgy+3WV5G0ay6KNSBjBcJbOwF+o6dsmBQz9nISVVMkn4BbzT7yNb8KXHDO9lTTzVEb+Ooo8H/KeCLi9SDiUvEHxq3BgWYSc179IwWO9i6eRnc//M0g/KKRSjBnKvArnHvG73BTVI+Gfyepn+poo1C6coG9bOWgQC/9Cvs5XMdh+a6nC0M6JguxDngU8uwWHjpzKgUZCN5ZeqHnWaPaQ403AZZn/tngD8EDw70D+KvwAylXxnkUUZ6RBB5TzHMWkYCF1HBpTe2OlRP1UAf32RA8ahcPZpixL9c3UHqsX1gVB2P05BSlrsa5gJHUAu4n7CXF0kRFCZqlgnfYoP0LApWU8qbUPXT+cWA6HsyDJioZ26X4NbR1jr+Ssb39bX1v6W+D6iJH0Bbb4t7rIjMM3d3jaq5j254TTPhIKRtyOtogu6qMxgNm8epQkb+wgSiWf6FccdIXfsZzTLq3J59eVCFHu6kONmso4b7ktr8Bnscdbg==) o con sintaxis _Options API_ en el siguiente _codesandbox_:
-
-<iframe src="https://codesandbox.io/embed/todo-app-with-vue-cli-it-works-fnen9g?fontsize=14&hidenavigation=1&theme=dark"
-     style="width:100%; height:500px; border:0; border-radius: 4px; overflow:hidden;"
-     title="ToDo App with vue-cli (it works!!!)"
-     allow="accelerometer; ambient-light-sensor; camera; encrypted-media; geolocation; gyroscope; hid; microphone; midi; payment; usb; vr; xr-spatial-tracking"
-     sandbox="allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"
-   ></iframe>
+Respecto al _todo-item_ ya no es necesario que emita un evento al padre para que borre la tarea porque ahora están en el _store_ y puede acceder directamente al métodos para borrarla.
 
 ## Pinia
-Hemos visto que con un _store pattern_ se simplifica mucho la gestión de los datos de aplicación y al centralizar los métodos que modifican los datos tengo control sobre los cambios producidos. Sin embargo en un componente puedo seguir escribiendo código que manipule los datos del almacén directamente, sin usar los métodos del almacén. _Pinia_ básicamente es un _store pattern_ donde parte del trabajo de definirlo ya está hecho. Técnicamente sí podemos cambiar los datos del almacén directamente desde un componente (`store.dato = ...` funciona), pero por convención se cambian siempre mediante las acciones del almacén. Además se integra perfectamente con las _DevTools_, en las que podemos ver cada cambio producido en el estado, por lo que es muy sencillo seguirlos.
+Se trata de una librería para gestionar los estados en una aplicación Vue. Ofrece un almacenamiento centralizado para todos los componentes y hace que los cambios en el estado sean rastreables. Es el método a utilizar en aplicaciones medias y grandes y le dedicaremos todo un tema más adelante.
 
-Se trata de una librería para gestionar los estados en una aplicación Vue. Ofrece un almacenamiento centralizado para todos los componentes y hace que los cambios en el estado sean rastreables. Es el método a utilizar en aplicaciones medias y grandes y le dedicaremos todo un tema más adelante. En Vue2 y anteriores la librería que se usaba es _Vuex_.
+Hemos visto que con un _store pattern_ se simplifica mucho la gestión de los datos de aplicación y al centralizar los métodos que modifican los datos tengo control sobre los cambios producidos.  _Pinia_ básicamente es un _store pattern_ donde parte del trabajo de definirlo ya está hecho.  Además se integra perfectamente con las _DevTools_, en las que podemos ver cada cambio producido en el estado, por lo que es muy sencillo seguirlos.
 
 Lo veremos en detalle en la [unidad dedicada a esta librería](./pinia.md).
 
@@ -675,6 +685,7 @@ y donde queremos mostrarlo sólo con un botón para ver más detalles haremos:
 </user-row>
 ```
 Podéis ver el ejemplo completo en el siguiente [repositorio](https://github.com/imartosgazquez/dwec/tree/prueba-slots).
+
 ### Slots con nombre
 A veces nos interesa tener más de un slot en un componente. Para saber qué contenido debe ir a cada slot se les da un nombre. 
 
