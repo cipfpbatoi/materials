@@ -7,7 +7,7 @@
     - [Javascript](#javascript)
   - [Estilos de _API_](#estilos-de-api)
   - [_Binding_ de variables](#binding-de-variables)
-    - [Enlace unidireccional: interpolación {{...}}](#enlace-unidireccional-interpolación-)
+    - [Enlace unidireccional: interpolación { {...}}](#enlace-unidireccional-interpolación--)
     - [Enlazar a un atributo: v-bind](#enlazar-a-un-atributo-v-bind)
     - [Enlace bidireccional: v-model](#enlace-bidireccional-v-model)
   - [Vue devtools](#vue-devtools)
@@ -211,7 +211,7 @@ En la [Guía de la documentación oficial de Vue](https://vuejs.org/tutorial/#st
 
 | Haz el ejercicio del tutorial de [Vue.js](https://vuejs.org/tutorial/#step-2)
 
-### Enlace unidireccional: interpolación {\{...}}
+### Enlace unidireccional: interpolación { {...}}
 Donde queramos mostrar en la vista el valor de una variable simplemente la ponemos entre dobles llaves:
 ```html
 <p>Contador: { { counter }}</p>

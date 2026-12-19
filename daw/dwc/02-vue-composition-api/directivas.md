@@ -93,7 +93,7 @@ Esta directiva repite el elemento HTML en que se encuentra una vez por cada elem
 ```html
   <ul>
     <li v-for="elem in todos">
-      {{ elem.title}}
+      { { elem.title}}
     </li>
   </ul>
 ```

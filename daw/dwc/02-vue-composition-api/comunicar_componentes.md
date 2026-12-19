@@ -46,31 +46,31 @@ Creamos un proyecto con Vite y Vue 3 y creamos los componentes en la carpeta _co
 ## Props (de padre a hijo)
 Ya hemos visto que podemos pasar parámetros del padre al componente hijo. Si el valor del parámetro cambia en el padre automáticamente se reflejan esos cambios en el hijo.
 
-Los parámetros se pasan como variables definidas en la etiqueta del componente hijo:
+Los parámetros los pasa el componente padre como variables definidas en la etiqueta del componente hijo:
 ```html
 <ul>
   <todo-item title="Aprender Vue" done="false" ></todo-item>
 </ul>
 ```
 
-
-En _Options API_ debemos declarar en el componente hijo los parámetros que vamos a recibir en la opción `props`:
-```javascript
-export default {
-  props: ['title', 'done'],
-};
-```
-
-Una vez declarados podemos acceder a ellos en el _template_ como `title` y `done` y en el _script_ `this.title` y `this.done`.
-
-En _Composition API_ se hace de forma similar pero usando `defineProps`:
+En el componente hijo hay que definir los parámetros que vamos a recibir. En _Composition API_ se hace usando `defineProps`:
 ```vue
 <script setup>
 defineProps(['title', 'done']);
 </script>
 ```
 
-Y en el _template_ se accede igual que en _Options API_ como `title` y `done`. Si necesitamos acceder a ellos en el _script_ los asignamos a una variable:
+Y en el _template_ se accede como si fueran variables del componente:
+```vue
+<template>
+  <li>
+    <del v-if="done">{ { title }}</del>
+    <span v-else>{ { title }}</span>
+  </li>
+</template>
+```
+
+Si necesitamos acceder a estos parámetros en el _script_ los asignamos a una variable:
 ```vue
 <script setup>
 const props = defineProps(['title', 'done']);
@@ -271,12 +271,7 @@ Si un componente hijo debe pasarle un dato a su padre o informarle de algo puede
 <button @click="$emit('nombreEvento', parametro)">Haz algo</button>
 ```
 
-Para hacerlo desde el _script_, en sintaxis _Options API_:
-```javascript
-this.$emit('nombreEvento', parametro)
-```
-
-y en sintaxis _Composition API_:
+Para hacerlo desde el _script_:
 ```javascript
 const emit = defineEmits(['nombreEvento'])
 
@@ -288,17 +283,7 @@ El padre debe capturar el evento como cualquier otro. En su HTML hará:
 <my-component @nombre-evento="fnManejadora" ... />
 ```
 
-y en su _script_ tendrá la función para manejar ese evento. En _Options API_:
-```javascript
-  methods: {
-    fnManejadora(param) {
-      ...
-    },
-  }
-  ...
-``` 
-
-o en _Composition API_:
+y en su _script_ tendrá la función para manejar ese evento:
 ```javascript
   const fnManejadora = (param) => {
     ...
@@ -308,23 +293,11 @@ o en _Composition API_:
 
 El componente hijo puede emitir cualquiera de los eventos estándar de JS ('click', 'change', ...) o un evento personalizado ('cambiado', ...).
 
-Igual que un componente declara las _props_ que recibe, también puede declarar los eventos que emite. En _Composition API_ se hace como hemos visto con `defineEmits`:
+Como veis un componente debe declarar los eventos que emite con `defineEmits`:
 ```vue
 <script setup>
 defineEmits(['nombreEvento']);
 </script>
-```
-
-
-En _Options API_ es opcional pero **muy recomendable** ya que proporciona mayor claridad al código:
-```javascript
-// TodoItem.vue
-...
-props: {
-  todo: Object
-},
-emits: ['nombreEvento'],
-...
 ```
 
 **Ejemplo**: continuando con la aplicación de tareas que dividimos en componentes, el componente **_todo-item_** no puede borrar la tarea porque el array de tareas está en el padre, así que al pulsar el botón de borrar emitirá un evento al padre:
@@ -363,13 +336,13 @@ const delTodo = (index) => {
 | Haz el ejercicio del tutorial de [Vue.js](https://vuejs.org/tutorial/#step-13)
 
 ### Definir y validar eventos
-Como hemos dicho, los eventos que emite un componente pueden (y se recomienda) definirse con _defineEmits_. Y al igual que con las _props_ es posible definirlos usando sintaxis de objeto para validar los parámetros que se emiten. Para ello el evento se asigna a una función que recibe como parámetro los parámetros del evento y devuelve _true_ si es válido o _false_ si no lo es:
+Al igual que con las _props_ es posible definir los eventos que se emiten usando sintaxis de objeto y no como un array, lo que nos permite validar los parámetros que se emiten. Para ello el evento se asigna a una función que recibe como parámetro los parámetros del evento y devuelve _true_ si es válido o _false_ si no lo es:
 ```vue
 <script setup>
 const emit = defineEmits({
-  // No validation
+  // No se valida el evento click
   click: null,
-  // Validate submit event
+  // Se valida el evento submit
   submit: ({ email, password }) => {
       if (email && password) {
         return true
@@ -412,7 +385,7 @@ Le estamos indicando a Vue que el evento _dblclick_ se capture en _todo-list_ di
 Con esto ya podemos hacer que nuestra aplicación borre una tarea capturando el evento _click_ que se produce en el botón de Borrar del subcomponente y emitiendo un evento al padre para que la borre de la lista de tareas.
 
 ## Compartir datos
-Una forma sencilla de acceder a los mismos datos desde distintos componentes que no son padre-hijo es compartiendolos datos entre ellos. Para ello creamos en un fichero _.js_ (no _.vue_) un objeto que contendrá todos los datos a compartir entre componentes y en cada componente que queramos usarlo lo importamos y lo registramos. Ejemplo:
+Una forma sencilla de acceder a los mismos datos desde distintos componentes que no son padre-hijo es compartiendolos datos entre ellos. Para ello creamos en un fichero _.js_ (no _.vue_) un objeto que contendrá todos los datos a compartir entre componentes y en cada componente que queramos usarlo lo importamos y lo registramos. Por ejemplo, si varios componentes deben acceder a un mensaje y a un array de datos, creamos un fichero _store.js_ con el siguiente contenido:
 
 Fichero `/src/store/index.js`
 ```javascript
@@ -443,14 +416,16 @@ const message = computed(() => store.message)
 </template>
 ```
 
-Y en cualquier método del componente puedo cambiar el valor de las variables del _store_ directamente:
+Con esto acabo de declarar una variable local _message_ cuyo valor se actualiza automáticamente cuando cambia el valor de `store.message`.
+
+Podemos modificar los datos del _store_ desde cualquier componente accediendo a ellos directamente y cambiando su valor:
 ```javascript
 const updateMessage = (newValue) => {
     store.message = newValue
 }
 ```
 
-Esta forma de trabajar tiene un grave inconveniente: como el valor de cualquier dato puede ser modificado desde cualquier parte de la aplicación es difícilmente mantenible y se convierte en una pesadilla depurar el código y encontrar errores.
+Sin embargo esta forma de trabajar tiene un grave inconveniente: como el valor de cualquier dato puede ser modificado desde cualquier parte de la aplicación es difícilmente mantenible y se convierte en una pesadilla depurar el código y encontrar errores.
 
 Para evitarlo usaremos un patrón de programación llamado _Store pattern_ que veremos en el siguiente apartado.
 
@@ -490,21 +465,6 @@ const message = computed(() => store.state.message)
 
 Fijaos que lo declaramos como `computed` porque es una variable calculada: una variable que está en otro sitio.
 
-Y en sintaxis de _Options API_:
-
-```javascript
-import { store } from '../store/'
-
-export default {
-  computed: {
-    message() {
-      return store.state.message,
-    }
-  },
-  ...
-}
-```
-
 Y para modificar los datos del _store_ desde un componente usaremos los métodos definidos en el propio _store_:
 ```javascript
 import { store } from '../store/'
@@ -515,19 +475,7 @@ import { store } from '../store/'
   ...
 ```
 
-Y en sintaxis de _Options API_:
-```javascript
-import { store } from '/src/datos.js'
-  ...
-  methods: {
-    delMessage() {
-      store.clearMessageAction()
-    }
-  },
-  ...
-```
-
-**NOTA**: no debemos guardar todos los datos en el _store_ sólo los datos de aplicación (aquellos que utiliza más de un componente). Los datos privados de cada componente seguiremos declarándolos en su `data`.
+**NOTA**: no debemos guardar todos los datos en el _store_ sólo los datos de aplicación (aquellos que utiliza más de un componente). Los datos privados de cada componente seguiremos declarándolos en el propio componente.
 
 ## Aplicación de ejemplo
 Vamos a hacer que funcione totalmente nuestra aplicación. Para ello vamos a crear un _store_ que contendrá el array de tareas y los métodos para añadir, borrar y cambiar el estado de las tareas, así como para borrarlas todas.
@@ -567,7 +515,7 @@ export const store = {
 };
 ```
 
-En el componente _todo_list_ debemos incluir el array _todos_ lo que haremos con _computed_. _computed_ se usa para declarar variables que dependen de otras y que se recalculan automáticamente cuando cambian esas otras. En este caso la variable local _todos_ depende de `store.state.todos` y se recalculará automáticamente cuando cambie el array de tareas en el _store_.
+En el componente _todo_list_ debemos incluir el array _todos_ lo que haremos con _computed_. _computed_ se usa para declarar variables que dependen de otras y que se recalculan automáticamente cuando cambian esas otras. En este caso la variable local _todos_ depende de `store.state.todos` y se recalculará automáticamente cuando alguien cambie el array de tareas en el _store_.
 
 ```vue
 // /src/components/TodoList.vue
@@ -614,7 +562,7 @@ Hemos visto que con un _store pattern_ se simplifica mucho la gestión de los da
 Lo veremos en detalle en la [unidad dedicada a esta librería](./pinia.md).
 
 ## Slots
-Otra forma en que un componente hijo puede mostrar información del padre es usando _slots_. Un _slot_ es un hueco en un componente que, al renderizarse, se rellena con lo que le pasa el padre en el innerHTML de la etiqueta del componente. El _slot_ tiene acceso al contexto del componente padre, no al del componente donde se renderiza. Los _slots_ son una herramienta muy potente. Podemos obtener toda la información en la [documentación de Vue](https://vuejs.org/guide/components/slots.html#slot-content). 
+Otra forma en que un componente hijo puede mostrar información del padre es usando _slots_. Un _slot_ es un hueco en un componente que, al renderizarse, se rellena con lo que le pasa el padre en el innerHTML de la etiqueta del componente. El _slot_ tiene acceso al contexto del componente padre (donde está su código), no al del componente hijo (donde se renderiza). Los _slots_ son una herramienta muy potente. Podemos obtener toda la información en la [documentación de Vue](https://vuejs.org/guide/components/slots.html#slot-content). 
 
 Ejemplo:
 Tenemos un componente llamado _my-component_ con un slot:

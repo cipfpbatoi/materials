@@ -25,7 +25,7 @@
 
 Como comentamos al principio Vue nos va a permitir crear SPA (_Single Page Applications_) lo que significa que sólo se cargará una pagina: _index.html_. Sin embargo nuestra aplicación estará dividida en diferentes vistas que el usuario percibirá como si fueran páginas diferentes y el encargado de gestionar la navegación entre estas vistas/páginas es **vue-router** que es otra de las librerías del "ecosistema" de Vue (en este caso realizada por los desarrolladores de Vue).
 
-En resumen, en nuestra aplicación (normalmente en el _App.vue_) tendremos una etiqueta `<router-view>` y lo que hará _vue-router_ es cargar en esa etiqueta el componente que corresponda en función de la ruta que haya en la barra de direcciones del navegador. Por ejemplo si la URL es **/products** podría cargar un componente llamado _ProductsTable_ (que mostrará una tabla con todos los productos de la aplicación) y si la URL es **/newprod** podría cargar un componente llamado _ProductForm_ con un formulario para añadir un nuevo producto.
+En resumen, en nuestra aplicación (normalmente en el _App.vue_) tendremos una etiqueta `<router-view>` y lo que hará _vue-router_ es renderizar en esa etiqueta el componente que corresponda en función de la ruta que haya en la barra de direcciones del navegador. Por ejemplo si la URL es **/products** podría cargar un componente llamado _ProductsTable_ (que mostrará una tabla con todos los productos de la aplicación) y si la URL es **/newprod** podría cargar un componente llamado _ProductForm_ con un formulario para añadir un nuevo producto.
 
 Lo que hacemos para configurar _vue-router_ es definir rutas que _mapean_ componentes de nuestra aplicación a rutas URL de forma que cuando se pone determinada ruta en el navegador se carga en nuestra página el componente indicado. También permite tener subrutas que mapeen subcomponentes dentro de otros.
 
@@ -88,7 +88,7 @@ app.mount("#app");
 - en el _scaffolding_ del proyecto es recomendable crear una nueva carpeta _views_ donde guardar las distintas vistas de nuestra aplicación, que son componentes que renderizan una "_página_" de la aplicación (es decir, nuestros componentes ahora se dividen en 2 tipos: los que renderizan una "página", que irán a _Views_ y los que son parte de una página, que irán a _Components_). En el ejemplo del fichero de rutas anterior tenemos 2 vistas: _HomeView.vue_ y _AboutView.vue_.
 
 ## Crear las rutas
-Las rutas de nuestra aplicación las definiremos en un fichero Javascript (por defecto **_/src/router/index.js_**). Allí creamos la instancia para nuestras rutas (el objeto que exportamos) y la configuramos. También debemos importar todos los componentes que definamos en el router:
+Las rutas de nuestra aplicación las definiremos en el fichero Javascript del router (por defecto **_/src/router/index.js_**). Allí creamos la instancia para nuestras rutas (el objeto que exportamos) y la configuramos. También debemos importar todos los componentes que definamos en el router:
 
 ```javascript
 import { createWebHistory, createRouter } from 'vue-router'
@@ -134,7 +134,7 @@ Cada vez que cambie la URL en el navegador no cambiará todo el layout sino que 
 
 el componente indicado para esa ruta. Dicha etiqueta estará normalmente en el fichero _App.vue_.
 
-El modo _'history'_ de nuestro router indica que use rutas "amigables" y que no incluyan la # (piensa que en realidad no se están cargando diferentes páginas sino partes de una única página ya que es una SPA). Esta es la opción que escogeremos siempre en las aplicaciones SPA, pero cuando la publiquemos en producción habrá que configurar el servidor web (Apache, Nginx, ...) para que ante cualquier URL que no corresponda a un fichero existente devuelva el _index.html_. Si no, al recargar la página o entrar directamente en una URL como `/products` el servidor buscará ese fichero, no lo encontrará y devolverá un error 404. En desarrollo no tenemos este problema porque el servidor de _Vite_ ya lo hace (podéis ver cómo configurar los distintos servidores en la [documentación de vue-router](https://router.vuejs.org/guide/essentials/history-mode.html#Example-Server-Configurations)). La alternativa sería usar `createWebHashHistory()` pero en ese caso las rutas en vez de ser algo como `http://localhost:8080/products` serían `http://localhost:8080/#products`.
+El modo _'history'_ de nuestro router indica que use rutas "amigables" y que no incluyan la # (piensa que en realidad no se están cargando diferentes páginas sino partes de una única página ya que es una SPA). Esta es la opción que escogeremos siempre en las aplicaciones SPA, pero cuando la publiquemos en producción habrá que configurar el servidor web (Apache, Nginx, ...) para que ante cualquier URL que no corresponda a un fichero existente devuelva el _index.html_. Si no, al recargar la página o entrar directamente en una URL como `/products` el servidor buscará ese fichero, no lo encontrará y devolverá un error 404. En desarrollo no tenemos este problema porque el servidor de _Vite_ ya lo hace (podéis ver cómo configurar los distintos servidores en la [documentación de vue-router](https://router.vuejs.org/guide/essentials/history-mode.html#Example-Server-Configurations)). La alternativa sería usar `createWebHashHistory()` pero en ese caso las rutas en vez de ser algo como `http://localhost:8080/products` serían `http://localhost:8080/#products` tal y como teníamos en nuestra aplicación en Javascript.
 
 ### Opciones de cada ruta
 
@@ -146,7 +146,7 @@ Para cada ruta que queramos mapear hay que definir:
 Además de esas propiedades podemos indicar:
 
 - **name**: le damos a la ruta un nombre que luego podemos usar para referirnos a ella
-- **props**: se usa en rutas dinámicas (lo veremos después) e indica que el componente recibirá el parámetro de la ruta en sus _props_. Si no se incluye esta opción el componente tendrá que acceder al parámetro _id_ desde `route.params.id`
+- **props**: se usa en rutas dinámicas (lo veremos después) e indica que el componente recibirá el parámetro de la ruta en sus _props_. Si no se incluye esta opción el componente tendrá que acceder a los parámetros de la ruta desde el objeto `route.params`, por ejemplo para acceder a un parámetro _id_ lo haría desde `route.params.id` en lugar de `props.id`. 
 
 ## Crear un menú
 
@@ -169,9 +169,9 @@ Fijaos que hemos de _bindear_ el atributo `to` porque ya no le pasamos texto sin
 
 ## Saltar a una ruta
 
-Al hacer `.use(router)` en el fichero _main.js_ estamos declarando esa variable (_router_) en la instancia principal de la aplicación por lo que estará disponible para todos los componentes. 
+Al hacer `.use(router)` en el fichero _main.js_ estamos declarando la variable _router_ en la instancia principal de la aplicación por lo que estará disponible para todos los componentes. 
 
-La forma de acceder a ella es importar la función `useRouter` desde _vue-router_ y usarla para obtener el router:
+La forma de acceder a ella desde cualquier componente es importar la función `useRouter` desde _vue-router_ y usarla para obtener el router:
 ```javascript
 import { useRouter } from 'vue-router';
 const router = useRouter();
@@ -201,12 +201,6 @@ if (failure) {
 }
 ```
 
-En _Options API_ no es necesario el _useRouter_ sino que se accede directamente desde `this.$router`:
-
-```javascript
-this.$router.push('/about');
-```
-
 ## Rutas dinámicas
 Hemos visto que cada ruta mapea un componente. Sin embargo muchas veces necesitaremos que una misma ruta cargue un componente pero con datos diferentes. Por ejemplo si tenemos un componente para editar usuarios (llamado _UserEdit.vue_) necesitaremos que se cargue ese mismo componente pero con los datos del usuario 1, o del usuario 2, etc. Para ello usaremos rutas dinámicas que incluyen parámetros. Por ejemplo:
 ```javascript
@@ -227,7 +221,7 @@ const routes = [
 
 En este caso la ruta _/edit/:id_ es dinámica porque incluye un parámetro llamado _id_ (el carácter `:` indica que es un parámetro). Esa ruta coincidirá con cualquier URL que comience por _`/edit/`_ y tenga algo más. Lo que haya tras la última _`/`_ lo asignará el _router_ a una variable llamada _id_ (el nombre que pongamos tras el carácter `:`). Por ejemplo si la URL es `/edit/5` el parámetro _id_ tendrá el valor `5` y si la URL es `/edit/23` el parámetro _id_ tendrá el valor `23`.
 
-Ambas rutas cargarán el mismo componente _UserForm.vue_ pero en el segundo caso el componente recibirá un parámetro _id_ con el valor que haya en la URL. Para acceder a ese parámetro en el componente se utiliza erl objeto _route_ (ver más adelante) que obtendremos con `useRoute()` (OJO: no confundir con _router_ que es el objeto que gestiona las rutas):
+Ambas rutas cargarán el mismo componente _UserForm.vue_ pero el componente recibirá un parámetro _id_ con el valor que haya en la URL. Para acceder a ese parámetro en el componente se utiliza el objeto _route_ (ver más adelante) que obtendremos con `useRoute()` (OJO: no confundir con _router_ que es el objeto que gestiona las rutas):
 ```javascript
 import { useRoute } from 'vue-router';
 const route = useRoute();
@@ -305,8 +299,6 @@ Algunas de sus propiedades son:
 - **path**: la ruta pasada (sin servidor ni querys, por ejemplo de `http://localhost:3000/users?company=5` devolvería '/users')
 - **fullPath**: la ruta pasada (con las querys, por ejemplo de `http://localhost:3000/users?company=5` devolvería '/users?company=5')
 
-En _Options API_ no se necesita el _useRoute_ sino que se accede directamente desde `this.$route`, ejemplo `this.$route.params.id`.
-
 ## Ruta no encontrada: 404 Not found
 Si en nuestra aplicación cargamos una ruta que no coincide con ninguna de las definidas en el _router_ no se cargará ningún componente en el _RouterView_.
 
@@ -373,18 +365,6 @@ watch(
         // Aquí cargamos los nuevos datos
     }
 );
-```
-
-O en la _Options API_ usaríamos la propiedad _watch_ del componente:
-```javascript
-export default {
-  watch: {
-      '$route' (to, from) {
-          // Aquí cargamos los nuevos datos
-      }
-  }
-  ...
-}
 ```
 
 Cada vez que cambie el parámetro _id_ de la ruta se ejecutará ese código y recibirá en el parámetro _newId_ el nuevo valor y en _oldId_ el anterior. Fijaos que observamos `() => route.params.id` y no `() => route`: el objeto _route_ es siempre el mismo (lo que cambian son sus propiedades) así que un _watcher_ sobre él no se ejecutaría nunca. Veremos los _watchers_ más adelante o podéi consultar la [documentación de Vue](https://vuejs.org/guide/essentials/watchers.html).

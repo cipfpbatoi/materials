@@ -24,7 +24,10 @@ El framework _Vue_ sólo se ocupa de la capa de vista de la aplicación pero su 
 
 Una de las librerías más utilizadas es la que permite realizar de forma sencilla peticiones Ajax a un servidor. Existen múltiples librerías para ello y la más utilizada es [**axios**](https://github.com/axios/axios).
 
-Aunque podríamos hacer las peticiones Ajax como vimos en Javascript (con _fetch_ y _async/await_) es más sencillo con _axios_. Axios ya devuelve los datos transformados a JSON en una propiedad llamada _data_.
+Aunque podríamos hacer las peticiones Ajax como vimos en Javascript (con _fetch_ y _async/await_) es más sencillo con _axios_. Axios hace automáticamente lo que debíamos hacer con cada _fetch_:
+- comprueba que la respuesta sea correcta (`response.ok`)
+- devuelve los datos transformados a JSON en una propiedad llamada _data_
+- si pasamos datos en el cuerpo de la petición los transforma a JSON automáticamente e indica en las cabeceras que el tipo de datos que enviamos es _application/json_
 
 ## Instalación
 Como esta librería vamos a usarla en producción la instalaremos como dependencia del proyecto:
@@ -73,7 +76,7 @@ axios.get(url)
 ```
 
 ### Obtener los datos iniciales
-Normalmente en una aplicación necesitaremos obtener los datos iniciales del servidor al cargar el componente principal. Para ello usaremos el _hook_ **onMounted()** (o **mounted()** si usamos _Options API_) que se ejecuta cuando el componente se ha montado en el DOM. En este _hook_ haremos la petición al servidor para obtener los datos iniciales.
+Normalmente en una aplicación necesitaremos obtener los datos iniciales del servidor al cargar el componente principal. Para ello usaremos el _hook_ **onMounted()** que se ejecuta cuando el componente se ha montado en el DOM. En este _hook_ haremos la petición al servidor para obtener los datos iniciales.
 
 Si esos datos iniciales sólo los va a usar un componente los almacenaremos en una propiedad _reactive_ o _ref_ de ese componente y la carga de los mismos se hará en el _hook_ **onMounted()** de ese componente:
 ```javascript
@@ -91,7 +94,7 @@ onMounted( async () => {
 })
 ```
 
-Si esos datos iniciales los vamos a compartir entre varios componentes lo mejor es almacenarlos en el _store_ (Pinia o Vuex) para que todos los componentes puedan acceder a ellos. En el _store_ crearemos una acción que haga la petición al servidor y almacene los datos en el estado del _store_:
+Si esos datos iniciales los vamos a compartir entre varios componentes lo mejor es almacenarlos en el _store_ (o en _Pinia_ si lo estamos usando) para que todos los componentes puedan acceder a ellos. En el _store_ crearemos una acción que haga la petición al servidor y almacene los datos en el estado del _store_:
 ```javascript
 import axios from 'axios'
 import { reactive } from 'vue'
@@ -113,6 +116,7 @@ export const store = {
 
 En este caso en lugar de que cada componente que necesite esos datos pida al _store_ que los cargue podemos hacer esa petición en el **App.vue** para que se carguen al inicio de la aplicación y todos los componentes puedan acceder a ellos:
 ```javascript
+// App.vue
 import { store } from '@/store'
 import { onMounted } from 'vue'
 
@@ -124,15 +128,19 @@ onMounted(() => {
 ## Aplicación de ejemplo
 Vamos a seguir con la aplicación de la lista de tareas pero ahora los datos no serán un array estático sino que estarán en un servidor. Usaremos como servidor para probar la aplicación [**json-server**](#json-server) por lo que las peticiones serán a la URL 'localhost:3000' que es el servidor web de json-server.
 
-Los cambios que debemos hacer en nuestra aplicación son:
+Como las peticiones _axios_ son muy sencillas podríamos hacerlas directamente en el _store_. Los cambios que debemos hacer en nuestra aplicación son:
 1. Eliminamos el componente _DelAll.vue_ ya que no tiene sentido borrar todos los datos de un servidor y _json-server_ no tiene esa funcionalidad
-2. Crearemos un servicio _api.js_ que se encargue de hacer las peticiones al servidor. En este servicio eliminaremos el método _clearTodos_ que ya no tiene sentido y añadimos 2 nuevos:
-   1. `fetchTodos()`: que hará una petición GET para obtener todos los datos, ya que al pricipio el array de tareas estará vacío
+2. En el _store_ eliminamos el método _clearTodos_ que ya no tiene sentido y añadimos 2 nuevos:
+   1. `fetchTodos()`: que hará una petición para obtener todos los datos, ya que al pricipio el array de tareas estará vacío
    2. `toggleDone(id, done)`: que hará una petición PATCH para modificar el campo _done_ de una tarea concreta ya que ahora debe modificarse en el servidor
-3. El componente principal (TodoList) pide al _store_ que cargue los datos del servidor al montarse (en el _hook_ **onMounted()**)
-4. Al borrar un elemento haremos una petición al servidor para que lo borre de allí y cuando sepamos que se ha borrado lo borramos del array (o recargamos los datos)
+3. El componente principal (_App.vue_) pide al _store_ que cargue los datos del servidor al montarse (en su _hook_ **onMounted()**)
+4. Al borrar un elemento haremos una petición al servidor para que lo borre de allí y cuando sepamos que se ha borrado lo borramos del array
 5. Lo mismo al insertar un nuevo elemento
-6. Al marcar/desmarcar un elemento lo modificaremos en la base de datos y el _store_ actualizará el array local
+6. Al marcar/desmarcar un elemento lo modificaremos en la base de datos y el _store_ actualizará el array local. Aquí tendremos un problema ya que ahora estamos modificando directamente los datos al usar un `v-model` en el _checkbox_ y eso no nos permite hacer la petición al servidor antes de modificar el array local. Para solucionarlo eliminaremos el `v-model` y usaremos un método que se ejecutará al hacer _click_ en el _checkbox_ y que llamará a la acción del _store_ para modificar el elemento en el servidor y actualizará el array local cuando reciba la respuesta del servidor.
+
+Como veis _axios_ hace que las peticiones al servidor sean muy sencillas y que ni siquiera merezca la pena hacer un fichero de servicios para encapsular las peticiones. Pero si queremos hacer una aplicación más grande y compleja es recomendable hacer un fichero de servicios donde pongamos todas las peticiones a la API para que si tenemos que cambiar algo (la ruta del servidor, añadir un token de autenticación, etc) lo hagamos en un único sitio.
+
+Vamos a hacerlo ahora de forma sencilla para que veáis cómo se hace y luego veremos cómo mejorar el código haciendo un _axios personalizado_ y usando programación orientada a objetos.
 
 Puedes descargar el código del [repositorio de GitHub](https://github.com/juanseguravasco/vue-todo-list/tree/5-ajax).
 
@@ -225,21 +233,6 @@ const todos = computed(() => store.state.todos);
 </template>
 ```
 
-El _hook_ **onMounted()** se ejecuta al montarse el componente. En sistaxis de _Options API_ sería el _hook_ **mounted()**:
-
-```javascript
-export default {
-  mounted() {
-    try {
-      await store.fetchTodosAction();
-    } catch (error) {
-      alert("Error fetching todos: " + error.message);
-    }
-  },
-...
-}
-```
-
 ### TodoItem.vue
 ```vue
 <script setup>
@@ -301,7 +294,9 @@ const apiClient = axios.create({
 })
 ```
 
-Y usaremos esta instancia para hacer las peticiones: `apiClient.get('/todos')`, `apiClient.post('/todos', newTodo)`, etc.
+En este ejemplo hemos definido la URL base de todas las peticiones, las cabeceras que indican que enviamos y esperamos recibir datos en formato JSON y un _token_ de autenticación que tenemos almacenado en el _LocalStorage_ y que se envía automáticamente al servidor con cada petición.
+
+Para hacer las peticiones usaremos esta instancia: `apiClient.get('/todos')`, `apiClient.post('/todos', newTodo)`, etc.
 
 ### Api con varias tablas
 Si trabajamos con varias tablas podemos hacer un fichero de repositorio para cada una de ellas o bien podemos escribir lo mismo de antes pero de forma más concisa:
@@ -386,6 +381,7 @@ const todos = async () => {
 Se trata de un fichero donde guardar las configuraciones de la aplicación y la ruta del servidor es una constante que estaría mejor en este fichero que en el código como hemos hecho nosotros. 
 
 Vue por medio de _Vite_ puede acceder a todas las variables de _.env_ que comiencen por VITE_ por medio del objeto `import.meta.env` por lo que en nuestro código en vez de darle el valor a _baseURL_ podríamos haber puesto:
+
 ```javascript
 const apiClient = axios.create({
   baseURL: import.meta.env.VITE_RUTA_API,
@@ -398,15 +394,7 @@ Y en el fichero **_.env_** ponemos
 VITE_RUTA_API=http://localhost:3000
 ```
 
-Si usamos Vue con _webpack_ las variables de _.env_ deben comenzar por VUE_APP_ y accedemos a ellas por medio del objeto `process.env` por lo que en el fichero `.env` definiríamos la variable `VUE_APP_RUTA_API=http://localhost:3000` y en nuestro código pondría:
-```javascript
-const apiClient = axios.create({
-  baseURL: process.env.VUE_APP_RUTA_API,
-  ...
-})
-```
-
-El fichero _.env_ por defecto se sube al repositorio por lo que no debemos poner información sensible (como usuarios o contraseñas). Para ello tenemos un fichero **_.env.local_** que no se sube, o bien debemos añadir al _.gitignore_ dicho fichero. En cualquier caso, si el fichero con la configuración no lo subimos al repositorio es conveniente tener un fichero _.env.exemple_, que sí se sube, con valores predeterminados para las distintas variables que deberán cambiarse por los valores adecuados en producción. Además del _.env_ y el _.env.local_ también hay distintos ficheros que son usados en desarrollo (_.env.development_) y en producción (_.env.production_) y que pueden tener distintos datos según el entorno en que nos encontramos. Por ejemplo en el de desarrollo el valor de VUE_APP_RUTA_API podría ser "http://localhost:3000" si usamos _json-server_ mientras que en el de producción tendríamos la ruta del servidor de producción de la API.
+El fichero _.env_ por defecto se sube al repositorio por lo que no debemos poner información sensible (como usuarios o contraseñas). Para ello tenemos un fichero **_.env.local_** que no se sube, o bien debemos añadir al _.gitignore_ dicho fichero. En cualquier caso, si el fichero con la configuración no lo subimos al repositorio es conveniente tener un fichero _.env.exemple_, que sí se suba, con valores predeterminados para las distintas variables que deberán cambiarse por los valores adecuados en producción. Además del _.env_ y el _.env.local_ también hay distintos ficheros que son usados en desarrollo (_.env.development_) y en producción (_.env.production_) y que pueden tener distintos datos según el entorno en que nos encontramos. Por ejemplo en el _.env.development_ el valor de VITE_RUTA_API podría ser "http://localhost:3000" si usamos _json-server_ mientras que en el _.env.production_ tendríamos la ruta del servidor de producción de la API.
 
 ## Axios interceptors
 Podemos hacer que se ejecute código antes de cualquier petición a axios o tras recibir la respuesta del servidor usando los _interceptores_ de axios. Es otra forma de enviar un token que nos autentifique ante una API sin tener que ponerlo en el código de cada petición, pero también nos permite hacer cualquier cosa que necesitemos.

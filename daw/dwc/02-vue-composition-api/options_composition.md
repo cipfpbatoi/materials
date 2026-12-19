@@ -214,6 +214,42 @@ Con `computed` podemos declarar variables calculadas que dependen de otras varia
 
 Pero la ventaja de definirlas como `computed` y no como una función normal es que Vue cachea su valor por lo que no vuelven a calcularse cada vez que son llamadas. Sólo las recalcula cuando cambia alguna de las variables de las que dependen, lo que mejora el rendimiento de la aplicación.
 
+Por ejemplo, bajo la lista de tareas del ejemplo anterior podemos añadir un contador de tareas completadas:
+
+```vue
+<script setup>
+...
+const completedTasksCount = (() => todos.filter((task) => task.done).length);
+</script>
+<template>
+  ...
+    <ul>
+      <!-- Lista de tareas -->
+    </ul>
+  </div>
+  <p>Tareas completadas: { { completedTasksCount() }}</p>
+  ...
+</template>
+```
+
+La función `completedTasksCount` en realidad no hace ninguna acción, simplemente devuelve un valor calculado en función de la variable `todos`. Pero como es una función normal, cada vez que se llama se vuelve a ejecutar y recorre toda la lista de tareas para calcular el número de tareas completadas, lo que puede afectar al rendimiento si la lista es muy grande. Por tanto, es mejor definirla como una variable `computed`:
+
+```vue
+<script setup>
+...
+const completedTasksCount = computed(() => todos.filter((task) => task.done).length);
+</script>
+<template>
+  ...
+    <ul>
+      <!-- Lista de tareas -->
+    </ul>
+  </div>
+  <p>Tareas completadas: { { completedTasksCount }}</p>
+  ...
+</template>
+```
+
 A la hora de llamarlas se llaman como si fueran variables normales y no como funciones (se llaman sin `()`).
 
 El valor devuelto por una variable _computed_ es un estado derivado por lo que su valor debe tratarse como de solo lectura y nunca debe modificarse; en su lugar, actualiza el estado de origen del que depende para activar nuevos cálculos.
